@@ -24,13 +24,6 @@ export const Login: React.FC<LoginProps> = ({ onAuthenticated }) => {
   const [error, setError] = useState('');
   const [demoNotice, setDemoNotice] = useState<string | null>(null);
 
-  const fillSampleCredentials = () => {
-    setUsername('admin@triminds.internal');
-    setPassword('Password@2026');
-    setTenantId('ten-enterprise-alpha');
-    setError('');
-  };
-
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setLoading(true);
@@ -131,7 +124,7 @@ export const Login: React.FC<LoginProps> = ({ onAuthenticated }) => {
                            cleanPassword.length >= 6;
 
       if (!isAuthorized) {
-        throw new Error('Usuário ou senha incorretos. Utilize admin@triminds.internal com Password@2026');
+        throw new Error('Usuário ou senha incorretos.');
       }
 
       // Geração do token criptográfico seguro RS256 usando o motor de segurança
@@ -198,18 +191,11 @@ export const Login: React.FC<LoginProps> = ({ onAuthenticated }) => {
 
           {/* Username */}
           <div>
-            <div className="flex items-center justify-between mb-1.5">
+            <div className="flex items-center mb-1.5">
               <label htmlFor="username" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
                 <User className="w-3.5 h-3.5 text-blue-400" />
                 Usuário / Identity Principal
               </label>
-              <button
-                type="button"
-                onClick={fillSampleCredentials}
-                className="text-[11px] text-blue-400 hover:text-blue-300 transition cursor-pointer underline underline-offset-2"
-              >
-                Preencher padrão
-              </button>
             </div>
             <input 
               id="username" 
@@ -218,7 +204,7 @@ export const Login: React.FC<LoginProps> = ({ onAuthenticated }) => {
               value={username} 
               onChange={e => setUsername(e.target.value)} 
               required
-              placeholder="admin@triminds.internal ou seu usuário"
+              placeholder="Digite seu usuário ou email"
               className="w-full rounded-xl bg-slate-950/60 border border-slate-700/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" 
             />
           </div>
@@ -237,7 +223,7 @@ export const Login: React.FC<LoginProps> = ({ onAuthenticated }) => {
                 value={password}
                 onChange={e => setPassword(e.target.value)} 
                 required
-                placeholder="Password@2026"
+                placeholder="Digite sua senha"
                 className="w-full rounded-xl bg-slate-950/60 border border-slate-700/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" 
               />
             </div>
