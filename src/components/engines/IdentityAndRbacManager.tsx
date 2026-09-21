@@ -74,6 +74,16 @@ export const IdentityAndRbacManager: React.FC<IdentityAndRbacManagerProps> = ({
 
   const selectedUser = useMemo(() => users.find(u => u.id === selectedUserId) ?? users[0], [users, selectedUserId]);
 
+  const hasBackendClaims = useMemo(() => {
+    if (!activeJwtToken) return false;
+    try {
+      const payload = JSON.parse(atob(activeJwtToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      return typeof payload.tenant_id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.sub);
+    } catch {
+      return false;
+    }
+  }, [activeJwtToken]);
+
   const api = useCallback(async (path = '', init: RequestInit = {}) => {
     const headers = new Headers(init.headers);
     headers.set('Accept', 'application/json');
@@ -89,7 +99,7 @@ export const IdentityAndRbacManager: React.FC<IdentityAndRbacManagerProps> = ({
   }, [activeJwtToken]);
 
   const loadUsers = useCallback(async () => {
-    if (!activeJwtToken) return;
+    if (!hasBackendClaims) return;
     setLoading(true); setError('');
     try {
       const data = await api();
@@ -100,7 +110,7 @@ export const IdentityAndRbacManager: React.FC<IdentityAndRbacManagerProps> = ({
     } finally {
       setLoading(false);
     }
-  }, [activeJwtToken, api]);
+  }, [activeJwtToken, api, hasBackendClaims]);
 
   useEffect(() => { void loadUsers(); }, [loadUsers]);
 
@@ -182,6 +192,12 @@ export const IdentityAndRbacManager: React.FC<IdentityAndRbacManagerProps> = ({
 
       {message && <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex gap-2"><CheckCircle2 className="w-4 h-4" />{message}</div>}
       {error && <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800 flex gap-2"><XCircle className="w-4 h-4" />{error}</div>}
+
+      {!hasBackendClaims && (
+        <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800">
+          Sessão atual sem claims V4 compatíveis (<code>tenant_id</code> + <code>sub</code> UUID). A administração real permanece bloqueada até uma sessão emitida pelo backend.
+        </div>
+      )}
 
       <div className="flex space-x-1 bg-slate-100 p-1 rounded-md border border-slate-200 w-fit">
         {(['users', 'rbac-matrix', 'hashing'] as const).map(tab => (
