@@ -147,18 +147,18 @@ public class UserManagementController {
     }
 
     private java.util.Map<String, Object> view(Identity identity) {
-        return java.util.Map.of(
-                "id", identity.getId().toString(),
-                "tenantId", identity.getTenantId().toString(),
-                "fullName", identity.getFullName(),
-                "username", identity.getUsername(),
-                "email", identity.getEmail(),
-                "status", identity.getStatus(),
-                "roles", identity.getRoles().stream().map(SecurityRole::getAuthority).toList(),
-                "failedLoginAttempts", identity.getFailedLoginAttempts(),
-                "lockedUntil", identity.getLockedUntil() == null ? "" : identity.getLockedUntil().toString(),
-                "createdAt", identity.getCreatedAt().toString(),
-                "updatedAt", identity.getUpdatedAt().toString());
+        return java.util.Map.ofEntries(
+                java.util.Map.entry("id", identity.getId().toString()),
+                java.util.Map.entry("tenantId", identity.getTenantId().toString()),
+                java.util.Map.entry("fullName", identity.getFullName()),
+                java.util.Map.entry("username", identity.getUsername()),
+                java.util.Map.entry("email", identity.getEmail()),
+                java.util.Map.entry("status", identity.getStatus()),
+                java.util.Map.entry("roles", identity.getRoles().stream().map(SecurityRole::getAuthority).toList()),
+                java.util.Map.entry("failedLoginAttempts", identity.getFailedLoginAttempts()),
+                java.util.Map.entry("lockedUntil", identity.getLockedUntil() == null ? "" : identity.getLockedUntil().toString()),
+                java.util.Map.entry("createdAt", identity.getCreatedAt().toString()),
+                java.util.Map.entry("updatedAt", identity.getUpdatedAt().toString()));
     }
 
     private ResponseEntity<java.util.Map<String, String>> error(String error) {
