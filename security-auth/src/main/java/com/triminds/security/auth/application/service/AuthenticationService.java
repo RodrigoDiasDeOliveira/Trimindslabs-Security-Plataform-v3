@@ -17,6 +17,7 @@ import com.triminds.security.shared.domain.TenantId;
 import com.triminds.security.shared.domain.UserId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -47,6 +48,7 @@ public class AuthenticationService implements AuthenticateUseCase, TokenRevocati
     @Value("${triminds.auth.jwt.access-token-ttl-seconds:900}")
     private long accessTokenTtlSeconds;
 
+    @Autowired
     public AuthenticationService(KeyManagementPort keyManagementPort,
                                  SigningPort signingPort,
                                  IdentityVerificationPort identityVerificationPort,
