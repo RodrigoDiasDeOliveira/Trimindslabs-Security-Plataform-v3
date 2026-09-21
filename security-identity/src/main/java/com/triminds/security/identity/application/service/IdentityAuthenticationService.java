@@ -69,7 +69,8 @@ public class IdentityAuthenticationService implements VerifyCredentialsUseCase {
 
         return Result.success(new VerifiedIdentity(
                 identity.getId().toString(),
-                identity.getTenantId().toString(),
+                identity.getOrganizationId().toString(),
+                identity.getTenantId() == null ? null : identity.getTenantId().toString(),
                 identity.getEmail(),
                 identity.getRoles().stream()
                         .map(SecurityRole::getAuthority)
