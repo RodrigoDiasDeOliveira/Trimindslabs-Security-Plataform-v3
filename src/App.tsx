@@ -32,10 +32,12 @@ import {
   AuditLogEntry 
 } from './types/security';
 import { Login } from './components/auth/Login';
+import { Registration } from './components/auth/Registration';
 
 export const App: React.FC = () => {
   const { t } = useLanguage();
   const [authenticated, setAuthenticated] = useState<boolean>(false);
+  const [showRegistration, setShowRegistration] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<ActiveTab>('summary');
   const [findings, setFindings] = useState<AuditFinding[]>(INITIAL_AUDIT_FINDINGS);
   const [tenants] = useState<Tenant[]>(INITIAL_TENANTS);
@@ -49,8 +51,20 @@ export const App: React.FC = () => {
   const [activeJwtToken, setActiveJwtToken] = useState<string>('');
 
   if (!authenticated) {
+    if (showRegistration) {
+      return (
+        <Registration
+          onBackToLogin={() => setShowRegistration(false)}
+          onRegistered={(tenantId) => {
+            setSelectedTenantId(tenantId);
+            setShowRegistration(false);
+          }}
+        />
+      );
+    }
     return (
       <Login
+        onRegister={() => setShowRegistration(true)}
         onAuthenticated={(token, tenantId) => {
           setActiveJwtToken(token);
           if (tenantId) {
