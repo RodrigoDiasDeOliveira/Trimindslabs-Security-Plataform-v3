@@ -31,7 +31,6 @@ import {
   OpaPolicy, 
   AuditLogEntry 
 } from './types/security';
-import { mintJwtToken } from './services/securityEngines';
 import { Login } from './components/auth/Login';
 
 export const App: React.FC = () => {
