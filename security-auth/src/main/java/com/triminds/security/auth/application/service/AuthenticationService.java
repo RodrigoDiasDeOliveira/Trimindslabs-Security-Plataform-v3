@@ -96,6 +96,7 @@ public class AuthenticationService implements AuthenticateUseCase, TokenRevocati
         TokenClaims claims = TokenClaims.create(
                 issuer,
                 identity.id(),
+                identity.organizationId(),
                 identity.tenantId(),
                 identity.email(),
                 identity.roles(),
@@ -183,7 +184,8 @@ public class AuthenticationService implements AuthenticateUseCase, TokenRevocati
                     .subject(claims.subject().toString())
                     .issueTime(Date.from(claims.issuedAt()))
                     .expirationTime(Date.from(claims.expiresAt()))
-                    .claim("tenant_id", claims.tenantId().toString())
+                    .claim("organization_id", claims.organizationId().toString())
+                    .claim("tenant_id", claims.tenantId() == null ? null : claims.tenantId().toString())
                     .claim("email", claims.email())
                     .claim("roles", roleStrings)
                     .claim("mfa_level", claims.mfaLevel())
