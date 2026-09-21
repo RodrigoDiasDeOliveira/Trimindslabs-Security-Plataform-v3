@@ -18,7 +18,7 @@ public record SecurityContext(
     public SecurityContext {
         Objects.requireNonNull(userId, "userId must not be null");
         Objects.requireNonNull(tenantId, "tenantId must not be null");
-        roles = roles != null ? Collections.unmodifiableSet(roles) : Collections.emptySet();
+        roles = roles != null ? Collections.unmodifiableSet(Set.copyOf(roles)) : Collections.emptySet();
     }
 
     public static SecurityContext of(UserId userId, TenantId tenantId, Set<SecurityRole> roles) {
