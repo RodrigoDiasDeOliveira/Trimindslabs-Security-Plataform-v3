@@ -43,11 +43,23 @@ public class InternalAuthenticationController {
                 useCase.verifyCredentials(TenantId.of(request.tenantId()),
                         request.username(), request.password());
 
-        if (result.isSuccess()) {
-            return ResponseEntity.ok(result.getValue().orElseThrow());
+        return response(result);
+    }
+
+    /**
+     * Contextless authentication for single-organization/local deployments.
+     * The Identity Service resolves the authoritative tenant membership.
+     */
+    @PostMapping("/verify-context")
+    public ResponseEntity<?> verifyContext(
+            @RequestHeader(name = "X-TSL-Service-Token", required = false) String presentedToken,
+            @RequestBody ContextlessVerifyRequest request) {
+        if (!authorized(presentedToken)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "SERVICE_AUTHENTICATION_FAILED"));
         }
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(Map.of("error", result.getError().orElse("AUTHENTICATION_FAILED")));
+
+        return response(useCase.verifyCredentials(request.username(), request.password()));
     }
 
     @PostMapping("/mfa/verify")
@@ -72,6 +84,14 @@ public class InternalAuthenticationController {
         }
     }
 
+    private ResponseEntity<?> response(Result<VerifyCredentialsUseCase.VerifiedIdentity, String> result) {
+        if (result.isSuccess()) {
+            return ResponseEntity.ok(result.getValue().orElseThrow());
+        }
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("error", result.getError().orElse("AUTHENTICATION_FAILED")));
+    }
+
     private boolean authorized(String presentedToken) {
         if (serviceToken.length == 0 || presentedToken == null) {
             return false;
@@ -81,5 +101,6 @@ public class InternalAuthenticationController {
     }
 
     public record VerifyRequest(String tenantId, String username, String password) {}
+    public record ContextlessVerifyRequest(String username, String password) {}
     public record MfaRequest(String identityId, String code) {}
 }
