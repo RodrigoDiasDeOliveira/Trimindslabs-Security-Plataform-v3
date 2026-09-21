@@ -3,13 +3,15 @@ import { AlertCircle, Building2, CheckCircle2, LockKeyhole, Shield, User, Mail }
 
 interface RegistrationProps {
   onBackToLogin: () => void;
-  onRegistered: (tenantId: string, username: string) => void;
+  onRegistered: (tenantId: string, username: string, previewToken?: string) => void;
 }
 
 interface RegistrationResponse {
   tenantId?: string;
   username?: string;
   error?: string;
+  accessToken?: string;
+  preview?: boolean;
 }
 
 export const Registration: React.FC<RegistrationProps> = ({ onBackToLogin, onRegistered }) => {
@@ -49,7 +51,7 @@ export const Registration: React.FC<RegistrationProps> = ({ onBackToLogin, onReg
         return;
       }
 
-      onRegistered(data.tenantId, data.username);
+      onRegistered(data.tenantId, data.username, data.accessToken);
     } catch {
       setError('Serviço de cadastro indisponível.');
     } finally {
