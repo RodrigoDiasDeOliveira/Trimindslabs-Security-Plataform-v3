@@ -1,12 +1,15 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import crypto from 'crypto';
 import {defineConfig} from 'vite';
 
 const PREVIEW_TENANT_ID = '550e8400-e29b-41d4-a716-446655440000';
 const PREVIEW_ADMIN_ID = '7c9e6679-7425-40de-944b-e07fc1f90ae7';
 const PREVIEW_USERNAME = 'admin';
 const PREVIEW_PASSWORD = 'agentic';
+
+const previewRegistrations = new Map<string, { tenantId: string; username: string; password: string }>();
 
 function previewAuthAdapter() {
   return {
@@ -52,6 +55,46 @@ function previewAuthAdapter() {
             res.end(JSON.stringify({
               token: \`${header}.${payload}.preview\`,
               tenantId: PREVIEW_TENANT_ID,
+              preview: true
+            }));
+          } catch {
+            res.statusCode = 400;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify({ error: 'INVALID_REQUEST' }));
+          }
+        });
+      });
+
+      server.middlewares.use('/api/v1/identity/registration', (req: any, res: any, next: any) => {
+        if (req.method !== 'POST') return next();
+
+        let body = '';
+        req.on('data', (chunk: Buffer) => { body += chunk.toString(); });
+        req.on('end', () => {
+          try {
+            const input = JSON.parse(body || '{}');
+            const tenantName = String(input.tenantName || '').trim();
+            const fullName = String(input.fullName || '').trim();
+            const username = String(input.username || '').trim();
+            const email = String(input.email || '').trim().toLowerCase();
+            const password = String(input.password || '');
+
+            if (!tenantName || !fullName || !username || !email || password.length < 12) {
+              res.statusCode = 400;
+              res.setHeader('Content-Type', 'application/json');
+              res.end(JSON.stringify({ error: 'INVALID_REGISTRATION' }));
+              return;
+            }
+
+            const tenantId = crypto.randomUUID();
+            previewRegistrations.set(username, { tenantId, username, password });
+
+            res.statusCode = 201;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify({
+              tenantId,
+              username,
+              status: 'ACTIVE',
               preview: true
             }));
           } catch {
