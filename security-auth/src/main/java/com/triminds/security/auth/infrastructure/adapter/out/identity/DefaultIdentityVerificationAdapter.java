@@ -127,6 +127,36 @@ public class DefaultIdentityVerificationAdapter implements IdentityVerificationP
     }
 
     @Override
+    public Result<VerifiedIdentity, String> verifyCredentials(String username, String password) {
+        if (serviceToken == null || serviceToken.isBlank()) {
+            log.error("Internal service token (X-TSL-Service-Token) is not configured. Failing closed.");
+            return Result.failure("IDENTITY_SERVICE_UNAVAILABLE");
+        }
+
+        try {
+            String requestPayload = objectMapper.writeValueAsString(
+                    new ContextlessVerifyPayload(username, password));
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(baseUrl + "/internal/v1/authentication/verify-context"))
+                    .timeout(Duration.ofSeconds(5))
+                    .header("Content-Type", "application/json")
+                    .header("X-TSL-Service-Token", serviceToken)
+                    .POST(HttpRequest.BodyPublishers.ofString(requestPayload))
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            return parseVerificationResponse(response);
+        } catch (HttpTimeoutException te) {
+            log.error("Timeout connecting to Identity service at {}", baseUrl, te);
+            return Result.failure("IDENTITY_SERVICE_UNAVAILABLE");
+        } catch (Exception ex) {
+            log.error("Failed to resolve authentication context through Identity service", ex);
+            return Result.failure("IDENTITY_SERVICE_UNAVAILABLE");
+        }
+    }
+
+    @Override
     public boolean verifyMfaCode(UserId userId, String mfaCode) {
         if (serviceToken == null || serviceToken.isBlank() || mfaCode == null || mfaCode.isBlank()) {
             return false;
@@ -158,6 +188,49 @@ public class DefaultIdentityVerificationAdapter implements IdentityVerificationP
         }
     }
 
+    private Result<VerifiedIdentity, String> parseVerificationResponse(HttpResponse<String> response) throws Exception {
+        if (response.statusCode() == 200) {
+            JsonNode root = objectMapper.readTree(response.body());
+            if (root == null || !root.hasNonNull("id") || !root.hasNonNull("tenantId")) {
+                return Result.failure("IDENTITY_SERVICE_UNAVAILABLE");
+            }
+
+            UserId userId = UserId.of(root.get("id").asText());
+            TenantId respTenantId = TenantId.of(root.get("tenantId").asText());
+            String email = root.hasNonNull("email") ? root.get("email").asText() : "";
+            boolean mfaEnabled = root.hasNonNull("mfaEnabled") && root.get("mfaEnabled").asBoolean();
+
+            Set<SecurityRole> roles = new HashSet<>();
+            if (root.has("roles") && root.get("roles").isArray()) {
+                for (JsonNode roleNode : root.get("roles")) {
+                    String roleStr = roleNode.asText();
+                    try {
+                        if (roleStr.startsWith("ROLE_")) roleStr = roleStr.substring(5);
+                        roles.add(SecurityRole.valueOf(roleStr));
+                    } catch (IllegalArgumentException e) {
+                        log.warn("Unrecognized security role in verification response: {}", roleNode.asText());
+                    }
+                }
+            }
+            return Result.success(new VerifiedIdentity(userId, respTenantId, email, roles, mfaEnabled));
+        }
+
+        if (response.statusCode() == 401) {
+            try {
+                JsonNode root = objectMapper.readTree(response.body());
+                String err = root.path("error").asText("INVALID_CREDENTIALS");
+                if ("SERVICE_AUTHENTICATION_FAILED".equals(err)) {
+                    return Result.failure("IDENTITY_SERVICE_UNAVAILABLE");
+                }
+                return Result.failure(err);
+            } catch (Exception parseEx) {
+                return Result.failure("INVALID_CREDENTIALS");
+            }
+        }
+        return Result.failure("IDENTITY_SERVICE_UNAVAILABLE");
+    }
+
     private record VerifyPayload(String tenantId, String username, String password) {}
+    private record ContextlessVerifyPayload(String username, String password) {}
     private record MfaPayload(String identityId, String code) {}
 }
