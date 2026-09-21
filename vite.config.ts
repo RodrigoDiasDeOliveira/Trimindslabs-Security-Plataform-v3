@@ -51,7 +51,7 @@ function previewAuthAdapter() {
             const header = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString('base64url');
             const payload = Buffer.from(JSON.stringify({
               sub: validPreviewRegistration ? crypto.randomUUID() : PREVIEW_ADMIN_ID,
-              tenant_id: validPreviewRegistration ? registered.tenantId : PREVIEW_TENANT_ID,
+              tenant_id: validPreviewRegistration ? registered?.tenantId : PREVIEW_TENANT_ID,
               username,
               roles: ['ROLE_TENANT_ADMIN'],
               preview: true
@@ -60,7 +60,7 @@ function previewAuthAdapter() {
             res.statusCode = 200;
             res.setHeader('Content-Type', 'application/json');
             res.end(JSON.stringify({
-              token: \`${header}.${payload}.preview\`,
+              token: `${header}.${payload}.preview`,
               tenantId: validPreviewRegistration ? registered.tenantId : PREVIEW_TENANT_ID,
               preview: true
             }));
