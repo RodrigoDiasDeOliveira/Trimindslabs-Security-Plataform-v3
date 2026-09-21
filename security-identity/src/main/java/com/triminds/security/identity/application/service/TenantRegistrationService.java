@@ -19,14 +19,17 @@ import java.util.UUID;
 public class TenantRegistrationService implements RegisterTenantUseCase {
 
     private final TenantRepositoryPort tenantRepository;
+    private final OrganizationRepositoryPort organizationRepository;
     private final IdentityService identityService;
     private final boolean enabled;
 
     public TenantRegistrationService(
             TenantRepositoryPort tenantRepository,
+            OrganizationRepositoryPort organizationRepository,
             IdentityService identityService,
             @Value("${triminds.identity.registration.enabled:false}") boolean enabled) {
         this.tenantRepository = tenantRepository;
+        this.organizationRepository = organizationRepository;
         this.identityService = identityService;
         this.enabled = enabled;
     }
@@ -66,9 +69,12 @@ public class TenantRegistrationService implements RegisterTenantUseCase {
         }
 
         String tenantKey = createTenantKey(normalizedTenantName);
+        UUID organizationId;
         UUID tenantId;
         try {
-            tenantId = tenantRepository.createTenant(tenantKey, normalizedTenantName);
+            String organizationKey = createOrganizationKey(normalizedTenantName);
+            organizationId = organizationRepository.createOrganization(organizationKey, normalizedTenantName);
+            tenantId = tenantRepository.createTenant(organizationId, tenantKey, normalizedTenantName);
         } catch (RuntimeException ex) {
             return Result.failure("TENANT_REGISTRATION_FAILED");
         }
@@ -88,6 +94,17 @@ public class TenantRegistrationService implements RegisterTenantUseCase {
         }
 
         return Result.success(new RegistrationResult(tenantId, identityResult.getValue().orElseThrow()));
+    }
+
+    private String createOrganizationKey(String organizationName) {
+        String slug = Normalizer.normalize(organizationName, Normalizer.Form.NFD)
+                .replaceAll("\\\\p{M}", "")
+                .toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9]+", "-")
+                .replaceAll("^-|-$", "");
+        if (slug.isBlank()) slug = "organization";
+        return slug.substring(0, Math.min(slug.length(), 82))
+                + "-" + UUID.randomUUID().toString().substring(0, 8);
     }
 
     private String createTenantKey(String tenantName) {
