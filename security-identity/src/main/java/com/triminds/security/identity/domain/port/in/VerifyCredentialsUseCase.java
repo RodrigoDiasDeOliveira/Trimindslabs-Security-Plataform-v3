@@ -9,4 +9,14 @@ public interface VerifyCredentialsUseCase {
 
     Result<VerifiedIdentity, String> verifyCredentials(
             TenantId tenantId, String username, String rawPassword);
+
+    /**
+     * Resolve credentials without a client-supplied tenant.
+     *
+     * The Identity Service is authoritative for tenant membership. If the
+     * username maps to more than one active identity, resolution fails closed
+     * rather than guessing a tenant.
+     */
+    Result<VerifiedIdentity, String> verifyCredentials(
+            String username, String rawPassword);
 }
