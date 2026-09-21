@@ -7,6 +7,7 @@ import com.triminds.security.shared.domain.Result;
 import com.triminds.security.shared.domain.SecurityRole;
 import com.triminds.security.shared.domain.TenantId;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.text.Normalizer;
@@ -19,10 +20,13 @@ public class TenantRegistrationService implements RegisterTenantUseCase {
 
     private final BootstrapRepositoryPort tenantRepository;
     private final IdentityService identityService;
+    private final boolean enabled;
 
-    public TenantRegistrationService(BootstrapRepositoryPort tenantRepository, IdentityService identityService) {
+    public TenantRegistrationService(BootstrapRepositoryPort tenantRepository, IdentityService identityService,
+                                      @Value("${triminds.identity.registration.enabled:false}") boolean enabled) {
         this.tenantRepository = tenantRepository;
         this.identityService = identityService;
+        this.enabled = enabled;
     }
 
     @Override
@@ -34,6 +38,10 @@ public class TenantRegistrationService implements RegisterTenantUseCase {
             String email,
             String rawPassword
     ) {
+        if (!enabled) {
+            return Result.failure("REGISTRATION_DISABLED");
+        }
+
         String normalizedTenantName = tenantName == null ? "" : tenantName.trim();
         String normalizedFullName = fullName == null ? "" : fullName.trim();
         String normalizedUsername = username == null ? "" : username.trim();
