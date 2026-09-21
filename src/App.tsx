@@ -45,21 +45,7 @@ export const App: React.FC = () => {
   const [policies, setPolicies] = useState<OpaPolicy[]>(INITIAL_OPA_POLICIES);
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(INITIAL_AUDIT_LOGS);
 
-  // Initialize a default valid RS256 token for the active tenant
-  const [activeJwtToken, setActiveJwtToken] = useState<string>(() => {
-    const initialMint = mintJwtToken({
-      issuer: 'https://auth.triminds.internal',
-      subject: INITIAL_IDENTITIES[0].email,
-      tenantId: INITIAL_TENANTS[0].id,
-      roles: INITIAL_IDENTITIES[0].roles,
-      permissions: ['identity:read', 'policy:evaluate', 'audit:read'],
-      mfaVerified: true,
-      mfaType: 'WEBAUTHN',
-      riskTier: 'LOW',
-      ttlSeconds: 900
-    });
-    return initialMint.token;
-  });
+  // Authentication state starts empty. Sessions are created only by the V4 backend.\n  const [activeJwtToken, setActiveJwtToken] = useState<string>('');
 
   if (!authenticated) {
     return (
