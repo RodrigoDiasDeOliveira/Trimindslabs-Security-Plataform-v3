@@ -45,7 +45,8 @@ export const App: React.FC = () => {
   const [policies, setPolicies] = useState<OpaPolicy[]>(INITIAL_OPA_POLICIES);
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(INITIAL_AUDIT_LOGS);
 
-  // Authentication state starts empty. Sessions are created only by the V4 backend.\n  const [activeJwtToken, setActiveJwtToken] = useState<string>('');
+  // Authentication state starts empty. Sessions are created only by the V4 backend.
+  const [activeJwtToken, setActiveJwtToken] = useState<string>('');
 
   if (!authenticated) {
     return (
