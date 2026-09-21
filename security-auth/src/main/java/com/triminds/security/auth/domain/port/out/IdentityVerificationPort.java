@@ -2,6 +2,7 @@ package com.triminds.security.auth.domain.port.out;
 
 import com.triminds.security.shared.domain.Result;
 import com.triminds.security.shared.domain.SecurityRole;
+import com.triminds.security.shared.domain.OrganizationId;
 import com.triminds.security.shared.domain.TenantId;
 import com.triminds.security.shared.domain.UserId;
 
@@ -20,6 +21,7 @@ public interface IdentityVerificationPort {
 
     record VerifiedIdentity(
             UserId id,
+            OrganizationId organizationId,
             TenantId tenantId,
             String email,
             Set<SecurityRole> roles,
