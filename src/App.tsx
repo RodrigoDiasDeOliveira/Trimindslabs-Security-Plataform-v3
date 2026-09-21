@@ -199,7 +199,7 @@ export const App: React.FC = () => {
             roles={roles}
             tenants={tenants}
             selectedTenantId={selectedTenantId}
-            onUpdateIdentity={handleUpdateIdentity}
+            activeJwtToken={activeJwtToken}
           />
         )}
 
