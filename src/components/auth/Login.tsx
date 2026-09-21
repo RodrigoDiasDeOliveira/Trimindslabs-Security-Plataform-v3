@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Shield, LockKeyhole, AlertCircle, Building2, User, KeyRound, CheckCircle2 } from 'lucide-react';
 
 interface LoginProps {
+  onRegister?: () => void;
   onAuthenticated: (token: string, tenantId?: string, username?: string) => void;
 }
 
@@ -11,7 +12,7 @@ interface LoginResponse {
   message?: string;
 }
 
-export const Login: React.FC<LoginProps> = ({ onAuthenticated }) => {
+export const Login: React.FC<LoginProps> = ({ onRegister, onAuthenticated }) => {
   const [tenantId, setTenantId] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -130,6 +131,13 @@ export const Login: React.FC<LoginProps> = ({ onAuthenticated }) => {
             className="w-full rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-medium py-3 text-sm transition shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2">
             {loading ? 'Autenticando...' : 'Entrar na Plataforma'}
           </button>
+
+          {onRegister && (
+            <button type="button" onClick={onRegister}
+              className="w-full rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 py-3 text-sm transition">
+              Criar organização / pré-cadastro
+            </button>
+          )}
         </form>
 
         <div className="mt-6 flex items-center justify-center gap-2 text-xs text-slate-500">
