@@ -8,12 +8,6 @@ import com.triminds.security.shared.domain.UserId;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Output port for persistent identity and MFA state.
- *
- * Recovered from the V2 security-identity architecture and retained as the
- * domain boundary for the V4 identity implementation.
- */
 public interface IdentityRepositoryPort {
     Identity save(Identity identity);
     Optional<Identity> findById(UserId id);
@@ -21,6 +15,13 @@ public interface IdentityRepositoryPort {
     Optional<Identity> findByTenantAndEmail(TenantId tenantId, String email);
     Optional<Identity> findByResetToken(String resetToken);
     List<Identity> findAllByTenant(TenantId tenantId);
+
+    /**
+     * Used only for context resolution during authentication.
+     * The caller cannot choose the tenant; the Identity Service determines it.
+     */
+    List<Identity> findByUsername(String username);
+
     void saveMfaFactor(MfaFactor factor);
     List<MfaFactor> findMfaFactorsByIdentityId(UserId identityId);
 }
