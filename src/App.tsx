@@ -55,9 +55,13 @@ export const App: React.FC = () => {
       return (
         <Registration
           onBackToLogin={() => setShowRegistration(false)}
-          onRegistered={(tenantId) => {
+          onRegistered={(tenantId, username, previewToken) => {
             setSelectedTenantId(tenantId);
             setShowRegistration(false);
+            if (previewToken) {
+              setActiveJwtToken(previewToken);
+              setAuthenticated(true);
+            }
           }}
         />
       );
