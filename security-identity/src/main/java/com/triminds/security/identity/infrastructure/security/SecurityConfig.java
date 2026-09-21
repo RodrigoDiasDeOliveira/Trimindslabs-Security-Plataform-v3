@@ -23,7 +23,7 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/actuator/health", "/actuator/info", "/api/v1/bootstrap").permitAll()
+                .requestMatchers("/actuator/health", "/actuator/info", "/api/v1/bootstrap", "/api/v1/identity/registration").permitAll()
                 .requestMatchers("/api/v1/identity/**", "/api/v1/mfa/**").authenticated()
                 .requestMatchers("/internal/v1/authentication/**").permitAll()
                 .anyRequest().denyAll()
