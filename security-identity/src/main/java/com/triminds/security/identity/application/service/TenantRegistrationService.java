@@ -2,12 +2,12 @@ package com.triminds.security.identity.application.service;
 
 import com.triminds.security.identity.domain.model.Identity;
 import com.triminds.security.identity.domain.port.in.RegisterTenantUseCase;
-import com.triminds.security.identity.domain.port.out.BootstrapRepositoryPort;
+import com.triminds.security.identity.domain.port.out.TenantRepositoryPort;
 import com.triminds.security.shared.domain.Result;
 import com.triminds.security.shared.domain.SecurityRole;
 import com.triminds.security.shared.domain.TenantId;
-import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.text.Normalizer;
@@ -18,12 +18,14 @@ import java.util.UUID;
 @Service
 public class TenantRegistrationService implements RegisterTenantUseCase {
 
-    private final BootstrapRepositoryPort tenantRepository;
+    private final TenantRepositoryPort tenantRepository;
     private final IdentityService identityService;
     private final boolean enabled;
 
-    public TenantRegistrationService(BootstrapRepositoryPort tenantRepository, IdentityService identityService,
-                                      @Value("${triminds.identity.registration.enabled:false}") boolean enabled) {
+    public TenantRegistrationService(
+            TenantRepositoryPort tenantRepository,
+            IdentityService identityService,
+            @Value("${triminds.identity.registration.enabled:false}") boolean enabled) {
         this.tenantRepository = tenantRepository;
         this.identityService = identityService;
         this.enabled = enabled;
@@ -98,7 +100,7 @@ public class TenantRegistrationService implements RegisterTenantUseCase {
         if (slug.isBlank()) {
             slug = "tenant";
         }
-        return (slug.substring(0, Math.min(slug.length(), 82))
-                + "-" + UUID.randomUUID().toString().substring(0, 8));
+        return slug.substring(0, Math.min(slug.length(), 82))
+                + "-" + UUID.randomUUID().toString().substring(0, 8);
     }
 }
