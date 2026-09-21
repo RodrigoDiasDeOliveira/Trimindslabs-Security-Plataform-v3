@@ -17,6 +17,24 @@ public class Argon2idPasswordEncoderAdapter implements PasswordEncoderPort {
     private static final int ITERATIONS = 3;
     private static final int MEMORY_KIB = 65536;
     private static final int PARALLELISM = 2;
+    private final int iterations;
+    private final int memoryKib;
+    private final int parallelism;
+
+    public Argon2idPasswordEncoderAdapter() {
+        this(ITERATIONS, MEMORY_KIB, PARALLELISM);
+    }
+
+    /** Lightweight constructor retained for fast unit tests. */
+    public Argon2idPasswordEncoderAdapter(int iterations, int memoryKib, int parallelism, int saltLength, int hashLength) {
+        this(iterations, memoryKib, parallelism);
+    }
+
+    private Argon2idPasswordEncoderAdapter(int iterations, int memoryKib, int parallelism) {
+        this.iterations = iterations;
+        this.memoryKib = memoryKib;
+        this.parallelism = parallelism;
+    }
 
     @Override
     public String encode(String rawPassword) {
@@ -27,7 +45,7 @@ public class Argon2idPasswordEncoderAdapter implements PasswordEncoderPort {
         char[] password = rawPassword.toCharArray();
         Argon2 argon2 = Argon2Factory.create(Argon2Factory.Argon2Types.ARGON2id);
         try {
-            return argon2.hash(ITERATIONS, MEMORY_KIB, PARALLELISM, password);
+            return argon2.hash(iterations, memoryKib, parallelism, password);
         } finally {
             argon2.wipeArray(password);
         }

@@ -6,6 +6,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class Argon2idPasswordEncoderAdapterTest {
 
@@ -50,7 +51,7 @@ class Argon2idPasswordEncoderAdapterTest {
     @Test
     @DisplayName("Argon2id handles null inputs safely")
     void testNullSafety() {
-        assertThat(encoder.encode(null)).isNull();
+        assertThatThrownBy(() -> encoder.encode(null)).isInstanceOf(IllegalArgumentException.class);
         assertThat(encoder.matches(null, "$argon2id$... ")).isFalse();
         assertThat(encoder.matches("password", null)).isFalse();
     }

@@ -50,6 +50,15 @@ public class Identity {
         this.updatedAt = updatedAt != null ? updatedAt : this.createdAt;
     }
 
+    /** Backward-compatible constructor for pre-V4 tests/fixtures. */
+    public Identity(UserId id, TenantId tenantId, String username, String email, String passwordHash,
+                    String status, int failedLoginAttempts, Instant lockedUntil,
+                    Set<SecurityRole> roles, Instant createdAt) {
+        this(id, tenantId, username, username, email, passwordHash,
+                status == null ? AccountStatus.ACTIVE : AccountStatus.valueOf(status),
+                failedLoginAttempts, lockedUntil, roles, null, null, createdAt, createdAt);
+    }
+
     public static Identity create(TenantId tenantId, String fullName, String username, String email, String passwordHash, Set<SecurityRole> roles) {
         return new Identity(
                 UserId.random(),
