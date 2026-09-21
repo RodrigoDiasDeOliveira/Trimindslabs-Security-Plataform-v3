@@ -142,10 +142,7 @@ class MfaVerificationServiceTest {
         public Optional<Identity> findByResetToken(String resetToken) { return Optional.empty(); }
 
         @Override
-        public List<Identity> findByTenantId(TenantId tenantId) { return Collections.emptyList(); }
-
-        @Override
-        public void deleteById(UserId id) { factors.remove(id); }
+        public List<Identity> findAllByTenant(TenantId tenantId) { return Collections.emptyList(); }
 
         @Override
         public void saveMfaFactor(MfaFactor factor) {
