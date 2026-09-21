@@ -122,6 +122,7 @@ class MfaVerificationServiceTest {
     }
 
     // --- Fake Test Doubles for Outbound Ports ---
+    // Contract aligned with the recovered V4 IdentityRepositoryPort.
 
     private static class FakeIdentityRepository implements IdentityRepositoryPort {
         private final Map<UserId, List<MfaFactor>> factors = new ConcurrentHashMap<>();

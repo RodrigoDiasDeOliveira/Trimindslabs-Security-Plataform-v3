@@ -23,7 +23,7 @@ jobs:
           cache: maven
 
       - name: Run Maven tests
-        run: mvn -B test
+        run: mvn -B clean test
 
   frontend-validation:
     runs-on: ubuntu-latest
