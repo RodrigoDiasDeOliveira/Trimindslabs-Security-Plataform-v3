@@ -65,7 +65,7 @@ export const Registration: React.FC<RegistrationProps> = ({ onBackToLogin, onReg
             <Shield className="w-7 h-7 text-white" />
           </div>
           <h1 className="mt-5 text-2xl font-bold text-white tracking-tight">Criar organização</h1>
-          <p className="mt-2 text-sm text-slate-400">O identificador técnico do tenant será criado pelo sistema.</p>
+          <p className="mt-2 text-sm text-slate-400">O contexto técnico de segurança será definido pelo sistema. Nenhum identificador interno é necessário para o primeiro acesso.</p>
         </div>
 
         <form onSubmit={submit} className="bg-slate-900/90 backdrop-blur-md rounded-2xl border border-slate-800 shadow-2xl p-7 space-y-4">
@@ -139,7 +139,7 @@ export const Registration: React.FC<RegistrationProps> = ({ onBackToLogin, onReg
         </form>
 
         <div className="mt-5 flex items-center justify-center gap-2 text-xs text-slate-500">
-          <CheckCircle2 className="w-3.5 h-3.5" /> Tenant ID atribuído automaticamente
+          <CheckCircle2 className="w-3.5 h-3.5" /> Contexto técnico atribuído automaticamente
         </div>
       </div>
     </main>
