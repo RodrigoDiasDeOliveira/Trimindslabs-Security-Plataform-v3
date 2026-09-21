@@ -92,6 +92,9 @@ public class UserManagementService implements UserManagementUseCase {
     @Transactional
     public Result<Identity, String> updateStatus(TenantId tenantId, UserId userId, AccountStatus status,
                                                   SecurityContext actor) {
+        if (actor == null || tenantId == null || userId == null || !actor.canAdministerTenant(tenantId)) {
+            return Result.failure("FORBIDDEN");
+        }
         Result<Identity, String> target = authorizedTarget(tenantId, userId, actor);
         if (target.isFailure()) return target;
 
