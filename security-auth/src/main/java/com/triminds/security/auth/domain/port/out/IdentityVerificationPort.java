@@ -9,6 +9,13 @@ import java.util.Set;
 
 public interface IdentityVerificationPort {
     Result<VerifiedIdentity, String> verifyCredentials(TenantId tenantId, String username, String password);
+
+    /**
+     * Resolves the security context from server-side identity data.
+     * No tenant identifier is accepted from the client.
+     */
+    Result<VerifiedIdentity, String> verifyCredentials(String username, String password);
+
     boolean verifyMfaCode(UserId userId, String mfaCode);
 
     record VerifiedIdentity(
