@@ -29,12 +29,12 @@ function previewAuthAdapter() {
 
             const registered = previewRegistrations.get(username);
             const validPreviewRegistration = registered
-              && registered.tenantId === tenantId
-              && registered.password === password;
+              && registered.password === password
+              && (!tenantId || registered.tenantId === tenantId);
 
             if (
               !(
-                tenantId === PREVIEW_TENANT_ID &&
+                (!tenantId || tenantId === PREVIEW_TENANT_ID) &&
                 username === PREVIEW_USERNAME &&
                 password === PREVIEW_PASSWORD
               ) && !validPreviewRegistration
@@ -61,6 +61,7 @@ function previewAuthAdapter() {
             res.setHeader('Content-Type', 'application/json');
             res.end(JSON.stringify({
               token: `${header}.${payload}.preview`,
+              accessToken: `${header}.${payload}.preview`,
               tenantId: validPreviewRegistration ? registered.tenantId : PREVIEW_TENANT_ID,
               preview: true
             }));

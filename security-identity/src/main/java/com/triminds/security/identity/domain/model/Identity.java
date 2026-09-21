@@ -1,6 +1,7 @@
 package com.triminds.security.identity.domain.model;
 
 import com.triminds.security.shared.domain.AccountStatus;
+import com.triminds.security.shared.domain.OrganizationId;
 import com.triminds.security.shared.domain.SecurityRole;
 import com.triminds.security.shared.domain.TenantId;
 import com.triminds.security.shared.domain.UserId;
@@ -17,6 +18,7 @@ import java.util.Set;
  */
 public class Identity {
     private final UserId id;
+    private final OrganizationId organizationId;
     private final TenantId tenantId;
     private String fullName;
     private final String username;
@@ -31,11 +33,12 @@ public class Identity {
     private final Instant createdAt;
     private Instant updatedAt;
 
-    public Identity(UserId id, TenantId tenantId, String fullName, String username, String email, String passwordHash,
+    public Identity(UserId id, OrganizationId organizationId, TenantId tenantId, String fullName, String username, String email, String passwordHash,
                     AccountStatus status, int failedLoginAttempts, Instant lockedUntil, Set<SecurityRole> roles,
                     String passwordResetToken, Instant passwordResetExpiresAt, Instant createdAt, Instant updatedAt) {
         this.id = Objects.requireNonNull(id, "id is required");
-        this.tenantId = Objects.requireNonNull(tenantId, "tenantId is mandatory");
+        this.organizationId = Objects.requireNonNull(organizationId, "organizationId is mandatory");
+        this.tenantId = tenantId;
         this.fullName = fullName != null ? fullName : username;
         this.username = Objects.requireNonNull(username, "username is required");
         this.email = Objects.requireNonNull(email, "email is required");
@@ -50,6 +53,14 @@ public class Identity {
         this.updatedAt = updatedAt != null ? updatedAt : this.createdAt;
     }
 
+    /** Legacy compatibility constructor for tenant-scoped callers. */
+    public Identity(UserId id, TenantId tenantId, String fullName, String username, String email, String passwordHash,
+                    AccountStatus status, int failedLoginAttempts, Instant lockedUntil, Set<SecurityRole> roles,
+                    String passwordResetToken, Instant passwordResetExpiresAt, Instant createdAt, Instant updatedAt) {
+        this(id, OrganizationId.random(), tenantId, fullName, username, email, passwordHash, status,
+                failedLoginAttempts, lockedUntil, roles, passwordResetToken, passwordResetExpiresAt, createdAt, updatedAt);
+    }
+
     /** Backward-compatible constructor for pre-V4 tests/fixtures. */
     public Identity(UserId id, TenantId tenantId, String username, String email, String passwordHash,
                     String status, int failedLoginAttempts, Instant lockedUntil,
@@ -59,9 +70,17 @@ public class Identity {
                 failedLoginAttempts, lockedUntil, roles, null, null, createdAt, createdAt);
     }
 
+    public static Identity create(OrganizationId organizationId, TenantId tenantId, String fullName, String username, String email, String passwordHash, Set<SecurityRole> roles) {
+        return new Identity(UserId.random(), organizationId, tenantId, fullName, username, email, passwordHash,
+                AccountStatus.ACTIVE, 0, null,
+                roles != null && !roles.isEmpty() ? roles : Set.of(SecurityRole.STANDARD_USER),
+                null, null, Instant.now(), Instant.now());
+    }
+
     public static Identity create(TenantId tenantId, String fullName, String username, String email, String passwordHash, Set<SecurityRole> roles) {
         return new Identity(
                 UserId.random(),
+                OrganizationId.random(),
                 tenantId,
                 fullName,
                 username,
@@ -199,6 +218,7 @@ public class Identity {
 
     // Getters
     public UserId getId() { return id; }
+    public OrganizationId getOrganizationId() { return organizationId; }
     public TenantId getTenantId() { return tenantId; }
     public String getFullName() { return fullName; }
     public String getUsername() { return username; }

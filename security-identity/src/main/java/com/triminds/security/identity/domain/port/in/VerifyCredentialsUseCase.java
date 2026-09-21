@@ -3,10 +3,12 @@ package com.triminds.security.identity.domain.port.in;
 import com.triminds.security.shared.domain.Result;
 import com.triminds.security.shared.domain.TenantId;
 
-public interface VerifyCredentialsUseCase {
-    record VerifiedIdentity(String id, String tenantId, String email,
-                           java.util.Set<String> roles, boolean mfaEnabled) {}
+import java.util.Set;
 
-    Result<VerifiedIdentity, String> verifyCredentials(
-            TenantId tenantId, String username, String rawPassword);
+public interface VerifyCredentialsUseCase {
+    record VerifiedIdentity(String id, String organizationId, String tenantId, String email,
+                            Set<String> roles, boolean mfaEnabled) {}
+
+    Result<VerifiedIdentity, String> verifyCredentials(TenantId tenantId, String username, String rawPassword);
+    Result<VerifiedIdentity, String> verifyCredentials(String username, String rawPassword);
 }

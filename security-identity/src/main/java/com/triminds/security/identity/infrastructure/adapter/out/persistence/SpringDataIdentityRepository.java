@@ -13,4 +13,5 @@ public interface SpringDataIdentityRepository extends JpaRepository<IdentityJpaE
     Optional<IdentityJpaEntity> findByTenantIdAndEmail(UUID tenantId, String email);
     Optional<IdentityJpaEntity> findByPasswordResetToken(String passwordResetToken);
     List<IdentityJpaEntity> findAllByTenantIdOrderByUsernameAsc(UUID tenantId);
+    List<IdentityJpaEntity> findAllByUsername(String username);
 }

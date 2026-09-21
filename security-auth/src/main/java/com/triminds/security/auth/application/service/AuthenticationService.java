@@ -96,6 +96,43 @@ public class AuthenticationService implements AuthenticateUseCase, TokenRevocati
         TokenClaims claims = TokenClaims.create(
                 issuer,
                 identity.id(),
+                identity.organizationId(),
+                identity.tenantId(),
+                identity.email(),
+                identity.roles(),
+                accessTokenTtlSeconds,
+                mfaLevel
+        );
+
+        return mintToken(claims);
+    }
+
+    @Override
+    public Result<AuthToken, String> authenticateWithResolvedContext(
+            String username, String rawPassword, String mfaCode, String clientIp) {
+
+        log.info("Authenticating user {} with server-resolved security context from IP {}", username, clientIp);
+
+        Result<IdentityVerificationPort.VerifiedIdentity, String> verifyRes =
+                identityVerificationPort.verifyCredentials(username, rawPassword);
+        if (verifyRes.isFailure()) {
+            return Result.failure(verifyRes.getError().orElse("Invalid credentials"));
+        }
+
+        IdentityVerificationPort.VerifiedIdentity identity = verifyRes.getValue().orElseThrow();
+
+        String mfaLevel = "NONE";
+        if (identity.mfaEnabled()) {
+            if (mfaCode == null || mfaCode.isBlank()
+                    || !identityVerificationPort.verifyMfaCode(identity.id(), mfaCode)) {
+                return Result.failure("MFA_REQUIRED: Valid TOTP/FIDO2 token is mandatory");
+            }
+            mfaLevel = "TOTP";
+        }
+
+        TokenClaims claims = TokenClaims.create(
+                issuer,
+                identity.id(),
                 identity.tenantId(),
                 identity.email(),
                 identity.roles(),
@@ -147,7 +184,8 @@ public class AuthenticationService implements AuthenticateUseCase, TokenRevocati
                     .subject(claims.subject().toString())
                     .issueTime(Date.from(claims.issuedAt()))
                     .expirationTime(Date.from(claims.expiresAt()))
-                    .claim("tenant_id", claims.tenantId().toString())
+                    .claim("organization_id", claims.organizationId().toString())
+                    .claim("tenant_id", claims.tenantId() == null ? null : claims.tenantId().toString())
                     .claim("email", claims.email())
                     .claim("roles", roleStrings)
                     .claim("mfa_level", claims.mfaLevel())

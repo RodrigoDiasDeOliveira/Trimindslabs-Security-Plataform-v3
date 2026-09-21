@@ -1,6 +1,7 @@
 package com.triminds.security.auth.domain.model;
 
 import com.triminds.security.shared.domain.SecurityRole;
+import com.triminds.security.shared.domain.OrganizationId;
 import com.triminds.security.shared.domain.TenantId;
 import com.triminds.security.shared.domain.UserId;
 
@@ -15,6 +16,7 @@ public record TokenClaims(
         UUID jti,
         String issuer,
         UserId subject,
+        OrganizationId organizationId,
         TenantId tenantId,
         String email,
         Set<SecurityRole> roles,
@@ -22,12 +24,13 @@ public record TokenClaims(
         Instant expiresAt,
         String mfaLevel // e.g. NONE, TOTP, WEBAUTHN
 ) {
-    public static TokenClaims create(String issuer, UserId subject, TenantId tenantId, String email, Set<SecurityRole> roles, long ttlSeconds, String mfaLevel) {
+    public static TokenClaims create(String issuer, UserId subject, OrganizationId organizationId, TenantId tenantId, String email, Set<SecurityRole> roles, long ttlSeconds, String mfaLevel) {
         Instant now = Instant.now();
         return new TokenClaims(
                 UUID.randomUUID(),
                 issuer,
                 subject,
+                organizationId,
                 tenantId,
                 email,
                 roles,

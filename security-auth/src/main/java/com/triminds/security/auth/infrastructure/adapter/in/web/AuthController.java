@@ -42,9 +42,22 @@ public class AuthController {
             clientIp = request.getRemoteAddr();
         }
 
-        TenantId tenantId = TenantId.of(req.tenantId());
-        Result<AuthToken, String> result = authenticateUseCase.authenticateWithPassword(
-                tenantId, req.username(), req.password(), req.mfaCode(), clientIp);
+        Result<AuthToken, String> result;
+        if (req.tenantId() == null || req.tenantId().isBlank()) {
+            // Tenant selection is optional at the login boundary. The Identity
+            // Service resolves the authoritative context server-side.
+            result = authenticateUseCase.authenticateWithResolvedContext(
+                    req.username(), req.password(), req.mfaCode(), clientIp);
+        } else {
+            try {
+                TenantId tenantId = TenantId.of(req.tenantId());
+                result = authenticateUseCase.authenticateWithPassword(
+                        tenantId, req.username(), req.password(), req.mfaCode(), clientIp);
+            } catch (IllegalArgumentException ex) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(Map.of("error", "AUTHENTICATION_FAILED", "message", "Invalid authentication context"));
+            }
+        }
 
         if (result.isSuccess()) {
             return ResponseEntity.ok(result.getValue().orElseThrow());

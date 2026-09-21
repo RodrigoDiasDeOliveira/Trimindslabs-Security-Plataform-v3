@@ -2,12 +2,13 @@ package com.triminds.security.identity.application.service;
 
 import com.triminds.security.identity.domain.model.Identity;
 import com.triminds.security.identity.domain.port.in.RegisterTenantUseCase;
-import com.triminds.security.identity.domain.port.out.BootstrapRepositoryPort;
+import com.triminds.security.identity.domain.port.out.TenantRepositoryPort;
+import com.triminds.security.identity.domain.port.out.OrganizationRepositoryPort;
 import com.triminds.security.shared.domain.Result;
 import com.triminds.security.shared.domain.SecurityRole;
 import com.triminds.security.shared.domain.TenantId;
-import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.text.Normalizer;
@@ -18,13 +19,18 @@ import java.util.UUID;
 @Service
 public class TenantRegistrationService implements RegisterTenantUseCase {
 
-    private final BootstrapRepositoryPort tenantRepository;
+    private final TenantRepositoryPort tenantRepository;
+    private final OrganizationRepositoryPort organizationRepository;
     private final IdentityService identityService;
     private final boolean enabled;
 
-    public TenantRegistrationService(BootstrapRepositoryPort tenantRepository, IdentityService identityService,
-                                      @Value("${triminds.identity.registration.enabled:false}") boolean enabled) {
+    public TenantRegistrationService(
+            TenantRepositoryPort tenantRepository,
+            OrganizationRepositoryPort organizationRepository,
+            IdentityService identityService,
+            @Value("${triminds.identity.registration.enabled:false}") boolean enabled) {
         this.tenantRepository = tenantRepository;
+        this.organizationRepository = organizationRepository;
         this.identityService = identityService;
         this.enabled = enabled;
     }
@@ -64,9 +70,12 @@ public class TenantRegistrationService implements RegisterTenantUseCase {
         }
 
         String tenantKey = createTenantKey(normalizedTenantName);
+        UUID organizationId;
         UUID tenantId;
         try {
-            tenantId = tenantRepository.createTenant(tenantKey, normalizedTenantName);
+            String organizationKey = createOrganizationKey(normalizedTenantName);
+            organizationId = organizationRepository.createOrganization(organizationKey, normalizedTenantName);
+            tenantId = tenantRepository.createTenant(organizationId, tenantKey, normalizedTenantName);
         } catch (RuntimeException ex) {
             return Result.failure("TENANT_REGISTRATION_FAILED");
         }
@@ -88,6 +97,17 @@ public class TenantRegistrationService implements RegisterTenantUseCase {
         return Result.success(new RegistrationResult(tenantId, identityResult.getValue().orElseThrow()));
     }
 
+    private String createOrganizationKey(String organizationName) {
+        String slug = Normalizer.normalize(organizationName, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9]+", "-")
+                .replaceAll("^-|-$", "");
+        if (slug.isBlank()) slug = "organization";
+        return slug.substring(0, Math.min(slug.length(), 82))
+                + "-" + UUID.randomUUID().toString().substring(0, 8);
+    }
+
     private String createTenantKey(String tenantName) {
         String slug = Normalizer.normalize(tenantName, Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "")
@@ -98,7 +118,7 @@ public class TenantRegistrationService implements RegisterTenantUseCase {
         if (slug.isBlank()) {
             slug = "tenant";
         }
-        return (slug.substring(0, Math.min(slug.length(), 82))
-                + "-" + UUID.randomUUID().toString().substring(0, 8));
+        return slug.substring(0, Math.min(slug.length(), 82))
+                + "-" + UUID.randomUUID().toString().substring(0, 8);
     }
 }

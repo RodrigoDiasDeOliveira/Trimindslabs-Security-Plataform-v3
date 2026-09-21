@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Shield, LockKeyhole, AlertCircle, Building2, User, KeyRound, CheckCircle2 } from 'lucide-react';
+import { Shield, LockKeyhole, AlertCircle, User, KeyRound, CheckCircle2 } from 'lucide-react';
 
 interface LoginProps {
   onRegister?: () => void;
@@ -13,7 +13,6 @@ interface LoginResponse {
 }
 
 export const Login: React.FC<LoginProps> = ({ onRegister, onAuthenticated }) => {
-  const [tenantId, setTenantId] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [mfaCode, setMfaCode] = useState('');
@@ -25,15 +24,9 @@ export const Login: React.FC<LoginProps> = ({ onRegister, onAuthenticated }) => 
     event.preventDefault();
     setLoading(true);
     setError('');
-    const cleanTenant = tenantId.trim();
     const cleanUsername = username.trim();
     const cleanPassword = password;
 
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(cleanTenant)) {
-      setError('Informe o Tenant ID UUID emitido pelo bootstrap do backend.');
-      setLoading(false);
-      return;
-    }
     if (!cleanUsername || !cleanPassword) {
       setError('Informe usuário e senha.');
       setLoading(false);
@@ -45,7 +38,6 @@ export const Login: React.FC<LoginProps> = ({ onRegister, onAuthenticated }) => 
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
-          tenantId: cleanTenant,
           username: cleanUsername,
           password: cleanPassword,
           mfaCode: mfaCode.trim() || null
@@ -64,7 +56,7 @@ export const Login: React.FC<LoginProps> = ({ onRegister, onAuthenticated }) => 
         return;
       }
 
-      onAuthenticated(data.accessToken, cleanTenant, cleanUsername);
+      onAuthenticated(data.accessToken, undefined, cleanUsername);
     } catch {
       setError('Serviço de autenticação indisponível. Nenhum login local ou token de demonstração será aceito.');
     } finally {
@@ -84,15 +76,6 @@ export const Login: React.FC<LoginProps> = ({ onRegister, onAuthenticated }) => 
         </div>
 
         <form onSubmit={submit} className="bg-slate-900/90 backdrop-blur-md rounded-2xl border border-slate-800 shadow-2xl p-7 space-y-5">
-          <div>
-            <label htmlFor="tenantId" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5 flex items-center gap-1.5">
-              <Building2 className="w-3.5 h-3.5 text-blue-400" /> Tenant ID (UUID)
-            </label>
-            <input id="tenantId" type="text" value={tenantId} onChange={e => setTenantId(e.target.value)} required
-              placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-              className="w-full rounded-xl bg-slate-950/60 border border-slate-700/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" />
-          </div>
-
           <div>
             <label htmlFor="username" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5 flex items-center gap-1.5">
               <User className="w-3.5 h-3.5 text-blue-400" /> Usuário / Identity Principal
