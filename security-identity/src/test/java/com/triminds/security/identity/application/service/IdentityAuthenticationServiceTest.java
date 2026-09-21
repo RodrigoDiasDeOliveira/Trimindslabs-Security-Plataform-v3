@@ -73,7 +73,7 @@ class IdentityAuthenticationServiceTest {
 
     @Test
     void suspendedIdentityMustNotAuthenticate() {
-        Identity identity = identity("SUSPENDED");
+        Identity identity = identity("DISABLED");
         when(repository.findByTenantAndUsername(tenant, "admin")).thenReturn(java.util.Optional.of(identity));
 
         Result<VerifyCredentialsUseCase.VerifiedIdentity, String> result =
