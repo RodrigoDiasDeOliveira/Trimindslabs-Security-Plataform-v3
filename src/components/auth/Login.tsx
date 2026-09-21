@@ -27,11 +27,6 @@ export const Login: React.FC<LoginProps> = ({ onRegister, onAuthenticated }) => 
     const cleanUsername = username.trim();
     const cleanPassword = password;
 
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(cleanTenant)) {
-      setError('Informe o Tenant ID UUID emitido pelo bootstrap do backend.');
-      setLoading(false);
-      return;
-    }
     if (!cleanUsername || !cleanPassword) {
       setError('Informe usuário e senha.');
       setLoading(false);
