@@ -122,12 +122,13 @@ public class UserManagementController {
 
     private SecurityContext securityContext(Jwt jwt) {
         Set<SecurityRole> roles = rolesFrom(jwt);
-        Boolean mfa = jwt.getClaimAsBoolean("mfa_verified");
+        String mfaLevel = jwt.getClaimAsString("mfa_level");
+        boolean mfa = mfaLevel != null && !"NONE".equalsIgnoreCase(mfaLevel);
         return SecurityContext.of(
                 UserId.of(jwt.getSubject()),
                 tenantFrom(jwt),
                 roles,
-                Boolean.TRUE.equals(mfa),
+                mfa,
                 "unknown");
     }
 
