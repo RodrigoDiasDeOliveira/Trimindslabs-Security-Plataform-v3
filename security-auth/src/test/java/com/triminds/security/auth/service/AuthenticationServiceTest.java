@@ -146,6 +146,11 @@ class AuthenticationServiceTest {
         }
 
         @Override
+        public Result<VerifiedIdentity, String> verifyCredentials(String username, String rawPassword) {
+            return Result.failure("Invalid credentials");
+        }
+
+        @Override
         public Result<VerifiedIdentity, String> verifyCredentials(TenantId tenantId, String username, String rawPassword) {
             VerifiedIdentity id = userCredentials.get(tenantId + ":" + username + ":" + rawPassword);
             if (id != null) return Result.success(id);
