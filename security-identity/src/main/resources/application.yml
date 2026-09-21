@@ -43,6 +43,8 @@ spring:
 
 triminds:
   identity:
+    registration:
+      enabled: ${TSL_REGISTRATION_ENABLED:false}
     crypto:
       argon2:
         memory-cost-kib: 65536
