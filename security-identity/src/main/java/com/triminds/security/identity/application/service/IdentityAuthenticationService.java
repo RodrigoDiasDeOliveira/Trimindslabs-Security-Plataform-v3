@@ -31,7 +31,7 @@ public class IdentityAuthenticationService implements VerifyCredentialsUseCase {
 
         return identityRepository.findByTenantAndUsername(tenantId, username)
                 .map(identity -> {
-                    if (!"ACTIVE".equals(identity.getStatus()) || identity.isLocked()) {
+                    if (identity.getStatus() != com.triminds.security.shared.domain.AccountStatus.ACTIVE || identity.isLocked()) {
                         return Result.<VerifiedIdentity, String>failure("IDENTITY_NOT_AUTHENTICABLE");
                     }
                     if (!passwordEncoder.matches(rawPassword, identity.getPasswordHash())) {
