@@ -12,21 +12,23 @@ CREATE TABLE IF NOT EXISTS organizations (
 ALTER TABLE tenants ADD COLUMN IF NOT EXISTS organization_id UUID;
 
 -- Existing installations were tenant-rooted. Backfill one organization per tenant
--- so the new ownership boundary is introduced without losing existing data.
+-- without depending on a database UUID extension.
 INSERT INTO organizations (id, organization_key, display_name)
-SELECT gen_random_uuid(), 'legacy-' || LEFT(t.tenant_key, 82), t.display_name
+SELECT md5('triminds-legacy-organization:' || t.tenant_key)::uuid,
+       'legacy-' || LEFT(md5(t.tenant_key), 16),
+       t.display_name
 FROM tenants t
 WHERE t.organization_id IS NULL
   AND NOT EXISTS (
       SELECT 1 FROM organizations o
-      WHERE o.organization_key = 'legacy-' || LEFT(t.tenant_key, 82)
+      WHERE o.organization_key = 'legacy-' || LEFT(md5(t.tenant_key), 16)
   );
 
 UPDATE tenants t
 SET organization_id = o.id
 FROM organizations o
 WHERE t.organization_id IS NULL
-  AND o.organization_key = 'legacy-' || LEFT(t.tenant_key, 82);
+  AND o.organization_key = 'legacy-' || LEFT(md5(t.tenant_key), 16);
 
 ALTER TABLE tenants
     ALTER COLUMN organization_id SET NOT NULL;
