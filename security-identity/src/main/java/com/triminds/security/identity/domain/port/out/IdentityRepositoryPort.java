@@ -19,6 +19,8 @@ public interface IdentityRepositoryPort {
     Optional<Identity> findById(UserId id);
     Optional<Identity> findByTenantAndUsername(TenantId tenantId, String username);
     Optional<Identity> findByTenantAndEmail(TenantId tenantId, String email);
+    Optional<Identity> findByResetToken(String resetToken);
+    List<Identity> findAllByTenant(TenantId tenantId);
     void saveMfaFactor(MfaFactor factor);
     List<MfaFactor> findMfaFactorsByIdentityId(UserId identityId);
 }
