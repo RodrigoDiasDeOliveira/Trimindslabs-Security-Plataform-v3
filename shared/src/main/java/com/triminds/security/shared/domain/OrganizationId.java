@@ -9,11 +9,8 @@ public record OrganizationId(UUID value) implements Serializable {
     public OrganizationId {
         Objects.requireNonNull(value, "Organization ID value cannot be null");
     }
-
     public static OrganizationId of(UUID uuid) { return new OrganizationId(uuid); }
     public static OrganizationId of(String uuidStr) { return new OrganizationId(UUID.fromString(uuidStr)); }
     public static OrganizationId random() { return new OrganizationId(UUID.randomUUID()); }
-
-    @Override
-    public String toString() { return value.toString(); }
+    @Override public String toString() { return value.toString(); }
 }
