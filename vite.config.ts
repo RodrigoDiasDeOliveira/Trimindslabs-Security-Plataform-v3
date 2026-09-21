@@ -61,6 +61,7 @@ function previewAuthAdapter() {
             res.setHeader('Content-Type', 'application/json');
             res.end(JSON.stringify({
               token: `${header}.${payload}.preview`,
+              accessToken: `${header}.${payload}.preview`,
               tenantId: validPreviewRegistration ? registered.tenantId : PREVIEW_TENANT_ID,
               preview: true
             }));
