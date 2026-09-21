@@ -27,10 +27,17 @@ function previewAuthAdapter() {
             const username = String(input.username || '').trim();
             const password = String(input.password || '');
 
+            const registered = previewRegistrations.get(username);
+            const validPreviewRegistration = registered
+              && registered.tenantId === tenantId
+              && registered.password === password;
+
             if (
-              tenantId !== PREVIEW_TENANT_ID ||
-              username !== PREVIEW_USERNAME ||
-              password !== PREVIEW_PASSWORD
+              !(
+                tenantId === PREVIEW_TENANT_ID &&
+                username === PREVIEW_USERNAME &&
+                password === PREVIEW_PASSWORD
+              ) && !validPreviewRegistration
             ) {
               res.statusCode = 401;
               res.setHeader('Content-Type', 'application/json');
@@ -43,9 +50,9 @@ function previewAuthAdapter() {
 
             const header = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString('base64url');
             const payload = Buffer.from(JSON.stringify({
-              sub: PREVIEW_ADMIN_ID,
-              tenant_id: PREVIEW_TENANT_ID,
-              username: PREVIEW_USERNAME,
+              sub: validPreviewRegistration ? crypto.randomUUID() : PREVIEW_ADMIN_ID,
+              tenant_id: validPreviewRegistration ? registered.tenantId : PREVIEW_TENANT_ID,
+              username,
               roles: ['ROLE_TENANT_ADMIN'],
               preview: true
             })).toString('base64url');
@@ -54,7 +61,7 @@ function previewAuthAdapter() {
             res.setHeader('Content-Type', 'application/json');
             res.end(JSON.stringify({
               token: \`${header}.${payload}.preview\`,
-              tenantId: PREVIEW_TENANT_ID,
+              tenantId: validPreviewRegistration ? registered.tenantId : PREVIEW_TENANT_ID,
               preview: true
             }));
           } catch {
