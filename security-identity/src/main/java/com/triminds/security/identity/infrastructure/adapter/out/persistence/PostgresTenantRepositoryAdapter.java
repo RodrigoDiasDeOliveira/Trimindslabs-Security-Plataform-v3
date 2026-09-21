@@ -7,9 +7,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
-/**
- * PostgreSQL adapter for tenant provisioning.
- */
 @Component
 public class PostgresTenantRepositoryAdapter implements TenantRepositoryPort {
 
@@ -20,15 +17,12 @@ public class PostgresTenantRepositoryAdapter implements TenantRepositoryPort {
     }
 
     @Override
-    public UUID createTenant(String tenantKey, String tenantName) {
+    public UUID createTenant(UUID organizationId, String tenantKey, String tenantName) {
         UUID id = UUID.randomUUID();
         try {
             jdbc.update(
-                    "INSERT INTO tenants(id, tenant_key, display_name) VALUES(?,?,?)",
-                    id,
-                    tenantKey,
-                    tenantName
-            );
+                    "INSERT INTO tenants(id, organization_id, tenant_key, display_name) VALUES(?,?,?,?)",
+                    id, organizationId, tenantKey, tenantName);
             return id;
         } catch (DataIntegrityViolationException ex) {
             throw new TenantProvisioningConflictException("TENANT_ALREADY_EXISTS");
