@@ -1,0 +1,7 @@
+{
+  "name": "Triminds Security Layer - Audit & Control Plane",
+  "description": "Enterprise-grade Zero Trust security platform, comprehensive architecture and code audit, interactive PBAC/OPA engine, adaptive risk scorer, immutable audit hash-chain, and production gateway suite.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

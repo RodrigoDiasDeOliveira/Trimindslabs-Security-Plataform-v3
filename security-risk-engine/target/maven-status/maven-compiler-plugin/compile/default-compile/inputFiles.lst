@@ -1,0 +1,6 @@
+/app/applet/security-risk-engine/src/main/java/com/triminds/security/risk/SecurityRiskEngineApplication.java
+/app/applet/security-risk-engine/src/main/java/com/triminds/security/risk/application/service/CartaRiskEngineService.java
+/app/applet/security-risk-engine/src/main/java/com/triminds/security/risk/domain/model/RiskAssessment.java
+/app/applet/security-risk-engine/src/main/java/com/triminds/security/risk/domain/model/RiskVector.java
+/app/applet/security-risk-engine/src/main/java/com/triminds/security/risk/domain/port/in/AssessRiskUseCase.java
+/app/applet/security-risk-engine/src/main/java/com/triminds/security/risk/infrastructure/adapter/in/web/RiskAssessmentController.java

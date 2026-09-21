@@ -1,0 +1,8 @@
+/app/applet/security-audit/src/main/java/com/triminds/security/audit/SecurityAuditApplication.java
+/app/applet/security-audit/src/main/java/com/triminds/security/audit/application/service/AuditChainService.java
+/app/applet/security-audit/src/main/java/com/triminds/security/audit/domain/model/AuditEntry.java
+/app/applet/security-audit/src/main/java/com/triminds/security/audit/domain/model/ChainVerificationResult.java
+/app/applet/security-audit/src/main/java/com/triminds/security/audit/domain/port/in/AppendAuditEventUseCase.java
+/app/applet/security-audit/src/main/java/com/triminds/security/audit/domain/port/in/VerifyAuditChainUseCase.java
+/app/applet/security-audit/src/main/java/com/triminds/security/audit/infrastructure/adapter/in/kafka/KafkaAuditEventListener.java
+/app/applet/security-audit/src/main/java/com/triminds/security/audit/infrastructure/adapter/in/web/AuditController.java

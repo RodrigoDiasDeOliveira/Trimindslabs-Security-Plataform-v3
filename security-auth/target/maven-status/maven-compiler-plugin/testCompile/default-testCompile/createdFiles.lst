@@ -1,0 +1,5 @@
+com/triminds/security/auth/application/service/AuthenticationServiceAdversarialTest.class
+com/triminds/security/auth/service/AuthenticationServiceTest.class
+com/triminds/security/auth/service/AuthenticationServiceTest$FakeIdentityVerificationPort.class
+com/triminds/security/auth/service/AuthenticationServiceTest$FakeRevocationStorePort.class
+com/triminds/security/auth/infrastructure/adapter/out/identity/DefaultIdentityVerificationAdapterIntegrationTest.class

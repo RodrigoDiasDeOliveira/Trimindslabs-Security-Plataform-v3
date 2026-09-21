@@ -1,0 +1,3 @@
+com/triminds/security/access/service/AccessControlServiceTest.class
+com/triminds/security/access/service/AccessControlServiceTest$FakeAccessRuleRepository.class
+com/triminds/security/access/service/AccessControlServiceTest$FakePolicyEventPublisher.class

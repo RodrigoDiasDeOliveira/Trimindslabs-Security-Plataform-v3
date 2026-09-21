@@ -1,0 +1,56 @@
+# Version control & local environment metadata
+.git
+.gitignore
+.github
+.idea
+.vscode
+*.sublime-project
+*.sublime-workspace
+
+# Build targets & compiled artifacts (Java / Maven)
+target/
+**/target/
+*.class
+
+# Re-include only the pre-compiled JARs required by runtime Dockerfiles
+!security-gateway/target/
+!security-gateway/target/*.jar
+
+!security-identity/target/
+!security-identity/target/*.jar
+
+!security-auth/target/
+!security-auth/target/*.jar
+
+!security-access-control/target/
+!security-access-control/target/*.jar
+
+!security-policy-engine/target/
+!security-policy-engine/target/*.jar
+
+!security-risk-engine/target/
+!security-risk-engine/target/*.jar
+
+!security-audit/target/
+!security-audit/target/*.jar
+
+# Frontend runtime & bundle artifacts (Node / Vite)
+node_modules/
+dist/
+.vite/
+bun.lock
+
+# Environment secrets & localized credentials
+.env
+.env.*
+!.env.example
+
+# Log files & crash dumps
+*.log
+*.dump
+*.dumpstream
+hs_err_pid*
+
+# OS-generated metadata
+.DS_Store
+Thumbs.db

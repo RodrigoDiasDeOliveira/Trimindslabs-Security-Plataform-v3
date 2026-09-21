@@ -1,0 +1,31 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: security-policy-engine
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: policy-engine-invalidation-group
+      auto-offset-reset: latest
+
+triminds:
+  policy:
+    opa:
+      url: ${OPA_URL:http://localhost:8181/v1/data/triminds/authz}
+      timeout-ms: 1500
+    cache:
+      ttl-seconds: 30
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

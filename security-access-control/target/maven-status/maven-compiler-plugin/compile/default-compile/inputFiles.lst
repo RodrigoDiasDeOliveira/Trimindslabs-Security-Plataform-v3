@@ -1,0 +1,6 @@
+/app/applet/security-access-control/src/main/java/com/triminds/security/access/SecurityAccessControlApplication.java
+/app/applet/security-access-control/src/main/java/com/triminds/security/access/application/service/AccessControlService.java
+/app/applet/security-access-control/src/main/java/com/triminds/security/access/domain/model/AccessRule.java
+/app/applet/security-access-control/src/main/java/com/triminds/security/access/domain/port/in/ManageAccessRuleUseCase.java
+/app/applet/security-access-control/src/main/java/com/triminds/security/access/infrastructure/adapter/in/web/AccessControlController.java
+/app/applet/security-access-control/src/main/java/com/triminds/security/access/infrastructure/security/SecurityConfig.java
