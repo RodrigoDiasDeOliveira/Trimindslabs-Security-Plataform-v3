@@ -4,6 +4,7 @@ import com.triminds.security.identity.domain.model.Identity;
 import com.triminds.security.identity.domain.model.MfaFactor;
 import com.triminds.security.identity.domain.port.out.IdentityRepositoryPort;
 import com.triminds.security.shared.domain.AccountStatus;
+import com.triminds.security.shared.domain.OrganizationId;
 import com.triminds.security.shared.domain.SecurityRole;
 import com.triminds.security.shared.domain.TenantId;
 import com.triminds.security.shared.domain.UserId;
@@ -93,7 +94,8 @@ public class PostgresIdentityRepositoryAdapter implements IdentityRepositoryPort
     private IdentityJpaEntity toEntity(Identity d) {
         IdentityJpaEntity e = new IdentityJpaEntity();
         e.setId(d.getId().value());
-        e.setTenantId(d.getTenantId().value());
+        e.setOrganizationId(d.getOrganizationId().value());
+        e.setTenantId(d.getTenantId() == null ? null : d.getTenantId().value());
         e.setFullName(d.getFullName());
         e.setUsername(d.getUsername());
         e.setEmail(d.getEmail());
@@ -112,7 +114,8 @@ public class PostgresIdentityRepositoryAdapter implements IdentityRepositoryPort
     private Identity toDomain(IdentityJpaEntity e) {
         return new Identity(
                 UserId.of(e.getId()),
-                TenantId.of(e.getTenantId()),
+                OrganizationId.of(e.getOrganizationId()),
+                e.getTenantId() == null ? null : TenantId.of(e.getTenantId()),
                 e.getFullName(),
                 e.getUsername(),
                 e.getEmail(),
