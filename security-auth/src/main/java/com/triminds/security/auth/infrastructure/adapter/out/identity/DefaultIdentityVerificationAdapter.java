@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.triminds.security.auth.domain.port.out.IdentityVerificationPort;
 import com.triminds.security.shared.domain.Result;
 import com.triminds.security.shared.domain.SecurityRole;
+import com.triminds.security.shared.domain.OrganizationId;
 import com.triminds.security.shared.domain.TenantId;
 import com.triminds.security.shared.domain.UserId;
 import org.slf4j.Logger;
@@ -72,13 +73,14 @@ public class DefaultIdentityVerificationAdapter implements IdentityVerificationP
 
             if (response.statusCode() == 200) {
                 JsonNode root = objectMapper.readTree(response.body());
-                if (root == null || !root.hasNonNull("id") || !root.hasNonNull("tenantId")) {
+                if (root == null || !root.hasNonNull("id") || !root.hasNonNull("organizationId")) {
                     log.warn("Malformed identity verification response received from Identity service");
                     return Result.failure("IDENTITY_SERVICE_UNAVAILABLE");
                 }
 
                 UserId userId = UserId.of(root.get("id").asText());
-                TenantId respTenantId = TenantId.of(root.get("tenantId").asText());
+                OrganizationId organizationId = OrganizationId.of(root.get("organizationId").asText());
+                TenantId respTenantId = root.hasNonNull("tenantId") ? TenantId.of(root.get("tenantId").asText()) : null;
                 String email = root.hasNonNull("email") ? root.get("email").asText() : "";
                 boolean mfaEnabled = root.hasNonNull("mfaEnabled") && root.get("mfaEnabled").asBoolean();
 
@@ -97,7 +99,7 @@ public class DefaultIdentityVerificationAdapter implements IdentityVerificationP
                     }
                 }
 
-                return Result.success(new VerifiedIdentity(userId, respTenantId, email, roles, mfaEnabled));
+                return Result.success(new VerifiedIdentity(userId, organizationId, respTenantId, email, roles, mfaEnabled));
             } else if (response.statusCode() == 401) {
                 try {
                     JsonNode root = objectMapper.readTree(response.body());
