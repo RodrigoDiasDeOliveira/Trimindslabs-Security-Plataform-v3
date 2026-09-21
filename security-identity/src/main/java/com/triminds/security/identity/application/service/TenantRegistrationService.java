@@ -3,6 +3,7 @@ package com.triminds.security.identity.application.service;
 import com.triminds.security.identity.domain.model.Identity;
 import com.triminds.security.identity.domain.port.in.RegisterTenantUseCase;
 import com.triminds.security.identity.domain.port.out.TenantRepositoryPort;
+import com.triminds.security.identity.domain.port.out.OrganizationRepositoryPort;
 import com.triminds.security.shared.domain.Result;
 import com.triminds.security.shared.domain.SecurityRole;
 import com.triminds.security.shared.domain.TenantId;
@@ -98,7 +99,7 @@ public class TenantRegistrationService implements RegisterTenantUseCase {
 
     private String createOrganizationKey(String organizationName) {
         String slug = Normalizer.normalize(organizationName, Normalizer.Form.NFD)
-                .replaceAll("\\\\p{M}", "")
+                .replaceAll("\\p{M}", "")
                 .toLowerCase(Locale.ROOT)
                 .replaceAll("[^a-z0-9]+", "-")
                 .replaceAll("^-|-$", "");
