@@ -133,6 +133,7 @@ public class AuthenticationService implements AuthenticateUseCase, TokenRevocati
         TokenClaims claims = TokenClaims.create(
                 issuer,
                 identity.id(),
+                identity.organizationId(),
                 identity.tenantId(),
                 identity.email(),
                 identity.roles(),
