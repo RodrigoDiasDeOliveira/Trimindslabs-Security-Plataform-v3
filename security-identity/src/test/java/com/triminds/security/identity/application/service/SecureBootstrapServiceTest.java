@@ -39,7 +39,7 @@ class SecureBootstrapServiceTest {
         var result = service.bootstrap("wrong", "acme", "Acme", "admin", "admin@acme.test", "StrongPassword123");
         assertFalse(result.isSuccess());
         assertEquals(Optional.of("INVALID_BOOTSTRAP_CREDENTIAL"), result.getError());
-        verifyNoInteractions(bootstrapRepository, identityRepository, passwordEncoder);
+        verifyNoInteractions(bootstrapRepository, identityRepository, organizationRepository, passwordEncoder);
     }
 
     @Test
@@ -104,6 +104,7 @@ class SecureBootstrapServiceTest {
         when(bootstrapRepository.lockState()).thenReturn(Optional.of(
                 new BootstrapRepositoryPort.BootstrapState(false, null, null)));
         when(bootstrapRepository.hasExistingIdentities()).thenReturn(false);
+        UUID organizationId = UUID.randomUUID();
         UUID tenantId = UUID.randomUUID();
         when(organizationRepository.createOrganization("org-acme", "Acme")).thenReturn(organizationId);
         when(bootstrapRepository.createTenant(organizationId, "acme", "Acme")).thenReturn(tenantId);
