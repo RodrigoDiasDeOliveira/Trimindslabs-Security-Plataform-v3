@@ -4,6 +4,7 @@ import com.triminds.security.identity.domain.port.in.VerifyCredentialsUseCase;
 import com.triminds.security.identity.domain.port.out.IdentityRepositoryPort;
 import com.triminds.security.identity.domain.port.out.PasswordEncoderPort;
 import com.triminds.security.identity.infrastructure.adapter.out.persistence.PostgresBootstrapRepositoryAdapter;
+import com.triminds.security.identity.infrastructure.adapter.out.persistence.PostgresOrganizationRepositoryAdapter;
 import com.triminds.security.identity.infrastructure.adapter.out.persistence.PostgresIdentityRepositoryAdapter;
 import com.triminds.security.identity.infrastructure.adapter.out.persistence.SpringDataIdentityRepository;
 import com.triminds.security.shared.domain.Result;
