@@ -3,6 +3,7 @@ package com.triminds.security.auth.infrastructure.adapter.out.identity;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import com.triminds.security.shared.domain.TenantId;
+import com.triminds.security.shared.domain.OrganizationId;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -36,6 +37,7 @@ class DefaultIdentityVerificationAdapterIntegrationTest {
             requestBody.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             respond(exchange, 200, """
                     {"id":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+                     "organizationId":"33333333-3333-3333-3333-333333333333",
                      "tenantId":"11111111-1111-1111-1111-111111111111",
                      "email":"admin@acme.example",
                      "roles":["ROLE_TENANT_ADMIN"],
@@ -56,6 +58,7 @@ class DefaultIdentityVerificationAdapterIntegrationTest {
         assertTrue(result.isSuccess());
         var identity = result.getValue().orElseThrow();
         assertEquals("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", identity.id().toString());
+        assertEquals("33333333-3333-3333-3333-333333333333", identity.organizationId().toString());
         assertEquals("11111111-1111-1111-1111-111111111111", identity.tenantId().toString());
         assertEquals("admin@acme.example", identity.email());
         assertTrue(identity.roles().stream().anyMatch(r -> r.getAuthority().equals("ROLE_TENANT_ADMIN")));

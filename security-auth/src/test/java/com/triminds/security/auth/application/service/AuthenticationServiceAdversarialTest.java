@@ -15,6 +15,7 @@ import com.triminds.security.auth.domain.port.out.SigningPort;
 import com.triminds.security.shared.domain.Result;
 import com.triminds.security.shared.domain.SecurityRole;
 import com.triminds.security.shared.domain.TenantId;
+import com.triminds.security.shared.domain.OrganizationId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -40,6 +41,7 @@ class AuthenticationServiceAdversarialTest {
     private RevocationStorePort revocation;
     private AuthenticationService service;
 
+    private final OrganizationId organization = OrganizationId.of("33333333-3333-3333-3333-333333333333");
     private final TenantId tenant = TenantId.of("11111111-1111-1111-1111-111111111111");
     private final TenantId otherTenant = TenantId.of("22222222-2222-2222-2222-222222222222");
 
@@ -72,6 +74,7 @@ class AuthenticationServiceAdversarialTest {
     void identityTenantMustMatchRequestedTenantBeforeMinting() {
         var verified = new IdentityVerificationPort.VerifiedIdentity(
                 com.triminds.security.shared.domain.UserId.random(),
+                organization,
                 otherTenant,
                 "admin@example.test",
                 Set.of(SecurityRole.TENANT_ADMIN),
@@ -92,6 +95,7 @@ class AuthenticationServiceAdversarialTest {
     void mfaEnabledIdentityRequiresValidMfaBeforeMinting() {
         var verified = new IdentityVerificationPort.VerifiedIdentity(
                 com.triminds.security.shared.domain.UserId.random(),
+                organization,
                 tenant,
                 "admin@example.test",
                 Set.of(SecurityRole.TENANT_ADMIN),
@@ -112,6 +116,7 @@ class AuthenticationServiceAdversarialTest {
     void validIdentityMintsTokenWithExpectedKey() {
         var verified = new IdentityVerificationPort.VerifiedIdentity(
                 com.triminds.security.shared.domain.UserId.random(),
+                organization,
                 tenant,
                 "admin@example.test",
                 Set.of(SecurityRole.TENANT_ADMIN),
@@ -134,6 +139,7 @@ class AuthenticationServiceAdversarialTest {
         var userId = com.triminds.security.shared.domain.UserId.of("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
         var verified = new IdentityVerificationPort.VerifiedIdentity(
                 userId,
+                organization,
                 tenant,
                 "admin@example.test",
                 Set.of(SecurityRole.TENANT_ADMIN),
@@ -160,6 +166,7 @@ class AuthenticationServiceAdversarialTest {
     void keyMismatchMustFailClosed() {
         var verified = new IdentityVerificationPort.VerifiedIdentity(
                 com.triminds.security.shared.domain.UserId.random(),
+                organization,
                 tenant,
                 "admin@example.test",
                 Set.of(SecurityRole.TENANT_ADMIN),
@@ -180,6 +187,7 @@ class AuthenticationServiceAdversarialTest {
     void cryptographicFailureMustNotLeakInternalExceptionDetails() throws Exception {
         var verified = new IdentityVerificationPort.VerifiedIdentity(
                 com.triminds.security.shared.domain.UserId.random(),
+                organization,
                 tenant,
                 "admin@example.test",
                 Set.of(SecurityRole.TENANT_ADMIN),

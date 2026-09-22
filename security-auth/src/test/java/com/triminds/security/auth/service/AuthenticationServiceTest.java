@@ -11,6 +11,8 @@ import com.triminds.security.auth.infrastructure.adapter.out.kms.VaultKmsAdapter
 import com.triminds.security.shared.domain.Result;
 import com.triminds.security.shared.domain.SecurityRole;
 import com.triminds.security.shared.domain.TenantId;
+import com.triminds.security.shared.domain.OrganizationId;
+import com.triminds.security.shared.domain.OrganizationId;
 import com.triminds.security.shared.domain.UserId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -44,10 +46,11 @@ class AuthenticationServiceTest {
     @DisplayName("Authenticates valid credentials without MFA and mints verifiable RS256 token")
     void testSuccessfulAuthenticationWithoutMfa() throws Exception {
         TenantId tenantId = TenantId.random();
+        OrganizationId organizationId = OrganizationId.random();
         UserId userId = UserId.random();
 
         identityVerificationPort.registerUser(tenantId, "alice", "Secret123!",
-                new IdentityVerificationPort.VerifiedIdentity(userId, tenantId, "alice@triminds.com", Set.of(SecurityRole.STANDARD_USER), false));
+                new IdentityVerificationPort.VerifiedIdentity(userId, organizationId, tenantId, "alice@triminds.com", Set.of(SecurityRole.STANDARD_USER), false));
 
         Result<AuthToken, String> result = authService.authenticateWithPassword(
                 tenantId, "alice", "Secret123!", null, "192.168.1.50"
@@ -79,10 +82,11 @@ class AuthenticationServiceTest {
     @DisplayName("Enforces MFA challenge when user has MFA enabled")
     void testMfaEnforcement() {
         TenantId tenantId = TenantId.random();
+        OrganizationId organizationId = OrganizationId.random();
         UserId userId = UserId.random();
 
         identityVerificationPort.registerUser(tenantId, "bob", "Secret123!",
-                new IdentityVerificationPort.VerifiedIdentity(userId, tenantId, "bob@triminds.com", Set.of(SecurityRole.TENANT_ADMIN), true));
+                new IdentityVerificationPort.VerifiedIdentity(userId, organizationId, tenantId, "bob@triminds.com", Set.of(SecurityRole.TENANT_ADMIN), true));
         identityVerificationPort.setValidMfaCode(userId, "123456");
 
         // 1. Missing MFA code -> Rejection
