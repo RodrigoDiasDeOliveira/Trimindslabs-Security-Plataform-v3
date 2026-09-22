@@ -12,6 +12,7 @@ import com.triminds.security.shared.domain.Result;
 import com.triminds.security.shared.domain.SecurityRole;
 import com.triminds.security.shared.domain.TenantId;
 import com.triminds.security.shared.domain.OrganizationId;
+import com.triminds.security.shared.domain.OrganizationId;
 import com.triminds.security.shared.domain.UserId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -81,10 +82,11 @@ class AuthenticationServiceTest {
     @DisplayName("Enforces MFA challenge when user has MFA enabled")
     void testMfaEnforcement() {
         TenantId tenantId = TenantId.random();
+        OrganizationId organizationId = OrganizationId.random();
         UserId userId = UserId.random();
 
         identityVerificationPort.registerUser(tenantId, "bob", "Secret123!",
-                new IdentityVerificationPort.VerifiedIdentity(userId, tenantId, "bob@triminds.com", Set.of(SecurityRole.TENANT_ADMIN), true));
+                new IdentityVerificationPort.VerifiedIdentity(userId, organizationId, tenantId, "bob@triminds.com", Set.of(SecurityRole.TENANT_ADMIN), true));
         identityVerificationPort.setValidMfaCode(userId, "123456");
 
         // 1. Missing MFA code -> Rejection
