@@ -4,6 +4,7 @@ import com.triminds.security.identity.domain.port.in.VerifyCredentialsUseCase;
 import com.triminds.security.identity.domain.port.out.IdentityRepositoryPort;
 import com.triminds.security.identity.domain.port.out.PasswordEncoderPort;
 import com.triminds.security.identity.infrastructure.adapter.out.persistence.PostgresBootstrapRepositoryAdapter;
+import com.triminds.security.identity.infrastructure.adapter.out.persistence.PostgresOrganizationRepositoryAdapter;
 import com.triminds.security.identity.infrastructure.adapter.out.persistence.PostgresIdentityRepositoryAdapter;
 import com.triminds.security.identity.infrastructure.adapter.out.persistence.SpringDataIdentityRepository;
 import com.triminds.security.shared.domain.Result;
@@ -38,7 +39,7 @@ import static org.mockito.Mockito.*;
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import({SecureBootstrapService.class, IdentityAuthenticationService.class,
-        PostgresBootstrapRepositoryAdapter.class, PostgresIdentityRepositoryAdapter.class,
+        PostgresBootstrapRepositoryAdapter.class, PostgresOrganizationRepositoryAdapter.class, PostgresIdentityRepositoryAdapter.class,
         SecureBootstrapPostgresIntegrationTest.TestPasswordEncoderConfig.class})
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class SecureBootstrapPostgresIntegrationTest {
@@ -103,7 +104,8 @@ class SecureBootstrapPostgresIntegrationTest {
         when(failingRepository.save(any())).thenThrow(new IllegalStateException("simulated persistence failure"));
 
         SecureBootstrapService failingService = new SecureBootstrapService(
-                new PostgresBootstrapRepositoryAdapter(jdbc), failingRepository, passwordEncoder, true, "integration-secret");
+                new PostgresBootstrapRepositoryAdapter(jdbc), failingRepository,
+                new PostgresOrganizationRepositoryAdapter(jdbc), passwordEncoder, true, "integration-secret");
 
         TransactionTemplate tx = new TransactionTemplate(transactionManager);
         assertThrows(IllegalStateException.class, () -> tx.executeWithoutResult(status ->

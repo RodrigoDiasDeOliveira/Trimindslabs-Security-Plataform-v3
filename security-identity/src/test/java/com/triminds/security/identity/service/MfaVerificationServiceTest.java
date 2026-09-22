@@ -134,6 +134,9 @@ class MfaVerificationServiceTest {
         public Optional<Identity> findById(UserId id) { return Optional.empty(); }
 
         @Override
+        public List<Identity> findByUsername(String username) { return Collections.emptyList(); }
+
+        @Override
         public Optional<Identity> findByTenantAndUsername(TenantId tenantId, String username) { return Optional.empty(); }
 
         @Override
