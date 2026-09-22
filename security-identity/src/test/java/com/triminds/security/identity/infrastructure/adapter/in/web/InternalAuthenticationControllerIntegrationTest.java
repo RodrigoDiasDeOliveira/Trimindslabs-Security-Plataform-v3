@@ -48,6 +48,7 @@ class InternalAuthenticationControllerIntegrationTest {
         when(credentials.verifyCredentials(any(), eq("admin"), eq("StrongBootstrapPassword!2026")))
                 .thenReturn(Result.success(new VerifyCredentialsUseCase.VerifiedIdentity(
                         "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+                        "33333333-3333-3333-3333-333333333333",
                         "11111111-1111-1111-1111-111111111111",
                         "admin@acme.example",
                         Set.of("ROLE_TENANT_ADMIN"),
