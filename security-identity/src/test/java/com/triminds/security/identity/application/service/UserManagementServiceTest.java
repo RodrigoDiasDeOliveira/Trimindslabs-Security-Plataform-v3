@@ -94,6 +94,9 @@ class UserManagementServiceTest {
         private final Map<UUID, Identity> data = new HashMap<>();
         public Identity save(Identity identity) { data.put(identity.getId().value(), identity); return identity; }
         public Optional<Identity> findById(UserId id) { return Optional.ofNullable(data.get(id.value())); }
+        public List<Identity> findByUsername(String u) {
+            return data.values().stream().filter(i -> i.getUsername().equals(u)).toList();
+        }
         public Optional<Identity> findByTenantAndUsername(TenantId t, String u) {
             return data.values().stream().filter(i -> i.getTenantId().equals(t) && i.getUsername().equals(u)).findFirst();
         }
