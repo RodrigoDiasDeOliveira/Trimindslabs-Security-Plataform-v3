@@ -8,6 +8,7 @@ import com.triminds.security.identity.domain.port.out.RedisMfaPort;
 import com.triminds.security.shared.domain.Result;
 import com.triminds.security.shared.domain.TenantId;
 import com.triminds.security.shared.domain.UserId;
+import com.triminds.security.shared.domain.OrganizationId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -132,6 +133,9 @@ class MfaVerificationServiceTest {
 
         @Override
         public Optional<Identity> findById(UserId id) { return Optional.empty(); }
+
+        @Override
+        public List<Identity> findByUsername(String username) { return Collections.emptyList(); }
 
         @Override
         public Optional<Identity> findByTenantAndUsername(TenantId tenantId, String username) { return Optional.empty(); }
