@@ -139,6 +139,7 @@ class AuthenticationServiceAdversarialTest {
         var userId = com.triminds.security.shared.domain.UserId.of("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
         var verified = new IdentityVerificationPort.VerifiedIdentity(
                 userId,
+                organization,
                 tenant,
                 "admin@example.test",
                 Set.of(SecurityRole.TENANT_ADMIN),
