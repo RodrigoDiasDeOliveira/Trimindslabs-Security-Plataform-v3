@@ -38,7 +38,7 @@ import static org.mockito.Mockito.*;
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import({SecureBootstrapService.class, IdentityAuthenticationService.class,
-        PostgresBootstrapRepositoryAdapter.class, PostgresIdentityRepositoryAdapter.class,
+        PostgresBootstrapRepositoryAdapter.class, PostgresOrganizationRepositoryAdapter.class, PostgresIdentityRepositoryAdapter.class,
         SecureBootstrapPostgresIntegrationTest.TestPasswordEncoderConfig.class})
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class SecureBootstrapPostgresIntegrationTest {
@@ -103,7 +103,8 @@ class SecureBootstrapPostgresIntegrationTest {
         when(failingRepository.save(any())).thenThrow(new IllegalStateException("simulated persistence failure"));
 
         SecureBootstrapService failingService = new SecureBootstrapService(
-                new PostgresBootstrapRepositoryAdapter(jdbc), failingRepository, passwordEncoder, true, "integration-secret");
+                new PostgresBootstrapRepositoryAdapter(jdbc), failingRepository,
+                new PostgresOrganizationRepositoryAdapter(jdbc), passwordEncoder, true, "integration-secret");
 
         TransactionTemplate tx = new TransactionTemplate(transactionManager);
         assertThrows(IllegalStateException.class, () -> tx.executeWithoutResult(status ->
