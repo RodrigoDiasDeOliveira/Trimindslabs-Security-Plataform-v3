@@ -4,6 +4,7 @@ import com.triminds.security.identity.domain.model.Identity;
 import com.triminds.security.identity.domain.port.out.BootstrapRepositoryPort;
 import com.triminds.security.identity.domain.port.out.IdentityRepositoryPort;
 import com.triminds.security.identity.domain.port.out.PasswordEncoderPort;
+import com.triminds.security.identity.domain.port.out.OrganizationRepositoryPort;
 import com.triminds.security.shared.domain.SecurityRole;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,14 +22,16 @@ class SecureBootstrapServiceTest {
     private BootstrapRepositoryPort bootstrapRepository;
     private IdentityRepositoryPort identityRepository;
     private PasswordEncoderPort passwordEncoder;
+    private OrganizationRepositoryPort organizationRepository;
     private SecureBootstrapService service;
 
     @BeforeEach
     void setUp() {
         bootstrapRepository = mock(BootstrapRepositoryPort.class);
+        organizationRepository = mock(OrganizationRepositoryPort.class);
         identityRepository = mock(IdentityRepositoryPort.class);
         passwordEncoder = mock(PasswordEncoderPort.class);
-        service = new SecureBootstrapService(bootstrapRepository, identityRepository, passwordEncoder, true, "correct-bootstrap-secret");
+        service = new SecureBootstrapService(bootstrapRepository, identityRepository, organizationRepository, passwordEncoder, true, "correct-bootstrap-secret");
     }
 
     @Test
@@ -60,16 +63,18 @@ class SecureBootstrapServiceTest {
         var result = service.bootstrap("correct-bootstrap-secret", "acme", "Acme", "admin", "admin@acme.test", "StrongPassword123");
         assertFalse(result.isSuccess());
         assertEquals(Optional.of("IDENTITY_STORE_NOT_EMPTY"), result.getError());
-        verify(bootstrapRepository, never()).createTenant(anyString(), anyString());
+        verify(bootstrapRepository, never()).createTenant(any(), anyString(), anyString());
     }
 
     @Test
     void createsFirstTenantAndTenantAdminWithNoClientSelectedRoles() {
+        UUID organizationId = UUID.randomUUID();
         UUID tenantId = UUID.randomUUID();
         when(bootstrapRepository.lockState()).thenReturn(Optional.of(
                 new BootstrapRepositoryPort.BootstrapState(false, null, null)));
         when(bootstrapRepository.hasExistingIdentities()).thenReturn(false);
-        when(bootstrapRepository.createTenant("acme", "Acme")).thenReturn(tenantId);
+        when(organizationRepository.createOrganization("org-acme", "Acme")).thenReturn(organizationId);
+        when(bootstrapRepository.createTenant(organizationId, "acme", "Acme")).thenReturn(tenantId);
         when(passwordEncoder.encode("StrongPassword123")).thenReturn("argon2-hash");
         when(identityRepository.save(any(Identity.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -77,6 +82,7 @@ class SecureBootstrapServiceTest {
 
         assertTrue(result.isSuccess());
         var identity = result.getValue().orElseThrow().adminIdentity();
+        assertEquals(organizationId, identity.getOrganizationId().value());
         assertEquals(tenantId.toString(), identity.getTenantId().value().toString());
         assertEquals(Set.of(SecurityRole.TENANT_ADMIN), identity.getRoles());
         assertEquals("argon2-hash", identity.getPasswordHash());
@@ -99,7 +105,8 @@ class SecureBootstrapServiceTest {
                 new BootstrapRepositoryPort.BootstrapState(false, null, null)));
         when(bootstrapRepository.hasExistingIdentities()).thenReturn(false);
         UUID tenantId = UUID.randomUUID();
-        when(bootstrapRepository.createTenant(anyString(), anyString())).thenReturn(tenantId);
+        when(organizationRepository.createOrganization("org-acme", "Acme")).thenReturn(organizationId);
+        when(bootstrapRepository.createTenant(organizationId, "acme", "Acme")).thenReturn(tenantId);
         when(passwordEncoder.encode(anyString())).thenReturn("argon2-hash");
         when(identityRepository.save(any(Identity.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
