@@ -8,7 +8,6 @@ import com.triminds.security.identity.domain.port.out.RedisMfaPort;
 import com.triminds.security.shared.domain.Result;
 import com.triminds.security.shared.domain.TenantId;
 import com.triminds.security.shared.domain.UserId;
-import com.triminds.security.shared.domain.OrganizationId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
