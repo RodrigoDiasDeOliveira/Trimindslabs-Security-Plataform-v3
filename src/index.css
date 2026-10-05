@@ -1,20 +1,47 @@
 @import "tailwindcss";
 
-
-/* Trimindslabs Light Corporate Standard — visual layer only */
+/* Trimindslabs Corporate UI Standard — visual layer only */
 @layer base {
-  html, body { background: #f8fafc; color: #0f172a; }
+  :root {
+    --ts-bg: #F5F1E8;
+    --ts-surface: #FFFDF8;
+    --ts-surface-alt: #EEE9DF;
+    --ts-border: #D6CFC2;
+    --ts-text: #1F1F1D;
+    --ts-muted: #6B675F;
+    --ts-accent: #2563EB;
+    --ts-accent-strong: #1D4ED8;
+    --ts-success: #15803D;
+    --ts-danger: #B91C1C;
+    --ts-info: #0369A1;
+  }
+
+  html, body {
+    background: var(--ts-bg);
+    color: var(--ts-text);
+    font-family: Inter, system-ui, sans-serif;
+  }
 }
 
-[class*="bg-black"], [class*="bg-zinc-9"], [class*="bg-slate-9"], [class*="bg-gray-9"], [class*="bg-[#0"], [class*="bg-[#1"] {
-  background-color: #ffffff !important;
+/* Legacy dark-theme utility normalization. Business/security behavior is untouched. */
+[class*="bg-black"], [class*="bg-zinc-9"], [class*="bg-slate-9"], [class*="bg-gray-9"],
+[class*="bg-[#0"], [class*="bg-[#1"], [class*="bg-[#2"] {
+  background-color: var(--ts-surface) !important;
 }
-[class*="text-white"], [class*="text-zinc-100"], [class*="text-zinc-200"] {
-  color: #0f172a !important;
+[class*="bg-slate-8"], [class*="bg-zinc-8"], [class*="bg-gray-8"] {
+  background-color: var(--ts-surface-alt) !important;
 }
-[class*="text-zinc-300"], [class*="text-zinc-400"] {
-  color: #334155 !important;
+[class*="text-white"], [class*="text-zinc-100"], [class*="text-zinc-200"],
+[class*="text-slate-100"], [class*="text-slate-200"] {
+  color: var(--ts-text) !important;
 }
-[class*="border-white/"], [class*="border-zinc-7"], [class*="border-zinc-8"], [class*="border-slate-7"], [class*="border-slate-8"] {
-  border-color: #e2e8f0 !important;
+[class*="text-zinc-300"], [class*="text-zinc-400"],
+[class*="text-slate-300"], [class*="text-slate-400"] {
+  color: var(--ts-muted) !important;
 }
+[class*="border-white/"], [class*="border-zinc-7"], [class*="border-zinc-8"],
+[class*="border-slate-7"], [class*="border-slate-8"] {
+  border-color: var(--ts-border) !important;
+}
+[class*="bg-blue-600"] { background-color: var(--ts-accent) !important; }
+[class*="hover\:bg-blue-500"]:hover { background-color: var(--ts-accent-strong) !important; }
