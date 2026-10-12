@@ -140,3 +140,8 @@ El repositorio contiene implementaciones backend para autenticación, identidad,
 License status: verify the repository license file before distribution.
 
 Triminds Security Layer • Enterprise Security Engineering Platform.
+
+
+## ADR index and version identity
+
+See [adrs/README.md](adrs/README.md). The V2 and V3 repositories have overlapping decision text but different source trees; this README does not declare a canonical successor. Preserve both histories until the intended relationship is explicitly decided.
