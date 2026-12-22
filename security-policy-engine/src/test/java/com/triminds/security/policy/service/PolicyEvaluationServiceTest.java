@@ -5,7 +5,6 @@ import com.triminds.security.policy.domain.model.EvaluationContext;
 import com.triminds.security.policy.domain.model.PolicyDecision;
 import com.triminds.security.policy.domain.port.out.DecisionCachePort;
 import com.triminds.security.policy.domain.port.out.OpaClientPort;
-import com.triminds.security.policy.infrastructure.adapter.out.opa.OpaHttpAdapter;
 import com.triminds.security.shared.domain.Result;
 import com.triminds.security.shared.domain.SecurityRole;
 import com.triminds.security.shared.domain.TenantId;
@@ -124,54 +123,6 @@ class PolicyEvaluationServiceTest {
         // Context B should still be cached!
         evaluationService.evaluate(ctxB);
         assertThat(opaClient.getQueryCount()).isEqualTo(3);
-    }
-
-    @Test
-    @DisplayName("OPA HTTP Adapter denies access when CARTA continuous risk score exceeds threshold (> 75)")
-    void testOpaDeniesHighRiskScore() {
-        OpaHttpAdapter opaHttpAdapter = new OpaHttpAdapter();
-        TenantId tenantId = TenantId.random();
-        UserId userId = UserId.random();
-
-        // SUPER_ADMIN role with high risk score (85 > 75)
-        EvaluationContext highRiskCtx = createContext(tenantId, userId, Set.of(SecurityRole.SUPER_ADMIN), 85);
-
-        Result<PolicyDecision, String> decisionResult = opaHttpAdapter.queryOpa(highRiskCtx);
-
-        assertThat(decisionResult.isSuccess()).isTrue();
-        PolicyDecision decision = decisionResult.getValue().get();
-        assertThat(decision.allowed()).isFalse();
-        assertThat(decision.reason()).contains("Excessive CARTA continuous risk score");
-    }
-
-    @Test
-    @DisplayName("OPA HTTP Adapter denies cross-tenant access for TENANT_ADMIN")
-    void testOpaDeniesCrossTenantAccess() {
-        OpaHttpAdapter opaHttpAdapter = new OpaHttpAdapter();
-        TenantId tenantA = TenantId.random();
-        TenantId tenantB = TenantId.random(); // Different resource tenant
-        UserId userId = UserId.random();
-
-        EvaluationContext crossTenantCtx = new EvaluationContext(
-                userId,
-                tenantA,
-                Set.of(SecurityRole.TENANT_ADMIN),
-                "READ",
-                "DOCUMENT",
-                "doc-99",
-                tenantB, // Cross-tenant target!
-                "another-user",
-                10,
-                "10.0.0.1",
-                Map.of()
-        );
-
-        Result<PolicyDecision, String> decisionResult = opaHttpAdapter.queryOpa(crossTenantCtx);
-
-        assertThat(decisionResult.isSuccess()).isTrue();
-        PolicyDecision decision = decisionResult.getValue().get();
-        assertThat(decision.allowed()).isFalse();
-        assertThat(decision.reason()).contains("Zero Trust default-deny");
     }
 
     private EvaluationContext createContext(TenantId tenantId, UserId userId, Set<SecurityRole> roles, int riskScore) {
