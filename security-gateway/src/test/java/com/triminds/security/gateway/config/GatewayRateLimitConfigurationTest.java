@@ -39,6 +39,7 @@ class GatewayRateLimitConfigurationTest {
         assertThat(definitions.keySet()).containsExactlyInAnyOrder(
                 "auth-public",
                 "auth-service",
+                "identity-public",
                 "identity-service",
                 "access-control-service",
                 "policy-service",
@@ -51,6 +52,7 @@ class GatewayRateLimitConfigurationTest {
                     .findFirst()
                     .orElseThrow(() -> new AssertionError("Missing rate limiter for " + definition.getId()));
             String expectedResolver = "auth-public".equals(definition.getId())
+                    || "identity-public".equals(definition.getId())
                     ? "#{@anonymousIpKeyResolver}"
                     : "#{@robustKeyResolver}";
             assertThat(rateLimitFilter.getArgs())

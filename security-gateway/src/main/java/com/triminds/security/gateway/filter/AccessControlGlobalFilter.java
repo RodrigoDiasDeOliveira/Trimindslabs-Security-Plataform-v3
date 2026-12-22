@@ -58,7 +58,13 @@ public class AccessControlGlobalFilter implements GlobalFilter, Ordered {
         });
 
         // Bypass security header decoration for public endpoints
-        if (path.startsWith("/.well-known") || path.startsWith("/auth/login") || path.startsWith("/auth/token") || path.startsWith("/actuator/health")) {
+        if (path.equals("/.well-known")
+                || path.startsWith("/.well-known/")
+                || path.equals("/auth/login")
+                || path.equals("/api/v1/identity/registration")
+                || path.equals("/api/v1/bootstrap")
+                || path.equals("/actuator/health")
+                || path.startsWith("/actuator/health/")) {
             ServerHttpRequest mutatedRequest = sanitizedBuilder
                     .header("X-Correlation-ID", finalCorrelationId)
                     .build();
