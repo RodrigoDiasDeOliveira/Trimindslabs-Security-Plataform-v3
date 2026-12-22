@@ -15,8 +15,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
+import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.listener.MessageListenerContainer;
 import org.springframework.kafka.test.context.EmbeddedKafka;
+import org.springframework.kafka.test.utils.ContainerTestUtils;
 import org.springframework.test.annotation.DirtiesContext;
 
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -66,9 +69,12 @@ class KafkaPolicyUpdateListenerIT {
     @Autowired
     private KafkaTemplate<String, Object> kafkaTemplate;
 
+    @Autowired
+    private KafkaListenerEndpointRegistry kafkaListenerEndpointRegistry;
+
     @Test
     @DisplayName("Kafka: PolicyUpdatedEvent consumed from Kafka triggers tenant decision cache invalidation")
-    void testPolicyUpdatedEventTriggersCacheInvalidation() {
+    void testPolicyUpdatedEventTriggersCacheInvalidation() throws Exception {
         TenantId tenantId = TenantId.random();
         PolicyUpdatedEvent event = PolicyUpdatedEvent.of(
                 tenantId.value(),
@@ -78,7 +84,13 @@ class KafkaPolicyUpdateListenerIT {
                 "admin-user"
         );
 
-        kafkaTemplate.send(SecurityTopics.POLICY_UPDATED, tenantId.toString(), event);
+        MessageListenerContainer listenerContainer =
+                kafkaListenerEndpointRegistry.getListenerContainer("policyUpdateListener");
+        assertThat(listenerContainer).isNotNull();
+        ContainerTestUtils.waitForAssignment(listenerContainer, 1);
+
+        kafkaTemplate.send(SecurityTopics.POLICY_UPDATED, tenantId.toString(), event)
+                .get(10, TimeUnit.SECONDS);
 
         await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> {
             assertThat(evaluatePolicyUseCase.invalidatedTenants).contains(tenantId.toString());
