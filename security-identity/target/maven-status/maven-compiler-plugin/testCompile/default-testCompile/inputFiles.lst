@@ -1,4 +1,0 @@
-/app/applet/security-identity/src/test/java/com/triminds/security/identity/crypto/Argon2idPasswordEncoderAdapterTest.java
-/app/applet/security-identity/src/test/java/com/triminds/security/identity/infrastructure/adapter/out/persistence/PostgresIdentityRepositoryIT.java
-/app/applet/security-identity/src/test/java/com/triminds/security/identity/infrastructure/adapter/out/redis/RedisMfaAntiReplayAdapterIT.java
-/app/applet/security-identity/src/test/java/com/triminds/security/identity/service/MfaVerificationServiceTest.java

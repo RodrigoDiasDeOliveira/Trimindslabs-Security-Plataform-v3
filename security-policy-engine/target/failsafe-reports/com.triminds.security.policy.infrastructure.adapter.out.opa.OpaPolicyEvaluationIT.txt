@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: com.triminds.security.policy.infrastructure.adapter.out.opa.OpaPolicyEvaluationIT
--------------------------------------------------------------------------------
-Tests run: 2, Failures: 0, Errors: 0, Skipped: 2, Time elapsed: 0.001 s -- in com.triminds.security.policy.infrastructure.adapter.out.opa.OpaPolicyEvaluationIT

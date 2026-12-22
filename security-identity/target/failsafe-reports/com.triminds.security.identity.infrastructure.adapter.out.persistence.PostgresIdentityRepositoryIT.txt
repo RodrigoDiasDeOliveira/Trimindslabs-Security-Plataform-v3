@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: com.triminds.security.identity.infrastructure.adapter.out.persistence.PostgresIdentityRepositoryIT
--------------------------------------------------------------------------------
-Tests run: 5, Failures: 0, Errors: 0, Skipped: 5, Time elapsed: 0.006 s -- in com.triminds.security.identity.infrastructure.adapter.out.persistence.PostgresIdentityRepositoryIT

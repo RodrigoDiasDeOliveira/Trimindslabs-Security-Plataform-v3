@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: com.triminds.security.auth.infrastructure.adapter.out.identity.DefaultIdentityVerificationAdapterIntegrationTest
--------------------------------------------------------------------------------
-Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.834 s -- in com.triminds.security.auth.infrastructure.adapter.out.identity.DefaultIdentityVerificationAdapterIntegrationTest
