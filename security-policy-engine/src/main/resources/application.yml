@@ -14,6 +14,12 @@ spring:
     consumer:
       group-id: policy-engine-invalidation-group
       auto-offset-reset: latest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.triminds.security.shared.events
+        spring.json.value.default.type: com.triminds.security.shared.events.PolicyUpdatedEvent
+        spring.json.use.type.headers: false
 
 triminds:
   policy:
