@@ -3,6 +3,7 @@ package com.triminds.security.gateway.config;
 import org.springframework.cloud.gateway.filter.ratelimit.KeyResolver;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
@@ -43,6 +44,7 @@ public class GatewaySecurityConfig {
      * 2. Anonymous / Pre-Auth requests: `ip:{clientIp}` (mitigates global bucket exhaustion)
      */
     @Bean
+     @Primary
     public KeyResolver robustKeyResolver() {
         return exchange -> exchange.getPrincipal()
                 .map(Principal::getName)
