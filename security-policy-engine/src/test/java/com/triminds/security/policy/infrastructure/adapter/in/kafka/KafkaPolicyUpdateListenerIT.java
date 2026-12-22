@@ -31,6 +31,7 @@ import static org.awaitility.Awaitility.await;
 
 @SpringBootTest(properties = {
         "spring.kafka.bootstrap-servers=${spring.embedded.kafka.brokers}",
+        "spring.kafka.producer.value-serializer=org.springframework.kafka.support.serializer.JsonSerializer",
         "spring.data.redis.host=localhost",
         "spring.data.redis.port=6379",
         "triminds.policy.opa.url=embedded"
