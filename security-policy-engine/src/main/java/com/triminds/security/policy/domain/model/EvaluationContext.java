@@ -23,7 +23,4 @@ public record EvaluationContext(
         String clientIp,
         Map<String, Object> environmentAttributes
 ) {
-    public String toCacheKey() {
-        return "decision:" + tenantId + ":" + userId + ":" + action + ":" + resourceType + ":" + resourceId;
-    }
 }

@@ -37,20 +37,48 @@ class PolicyEvaluationServiceTest {
     }
 
     @Test
-    @DisplayName("Policy evaluation returns cached decision and avoids querying OPA agent")
-    void testCacheHitAvoidsOpaQuery() {
+    @DisplayName("A cached low-risk allow is not reused for a high-risk evaluation")
+    void testHighRiskContextDoesNotReuseLowRiskCacheEntry() {
         TenantId tenantId = TenantId.random();
         UserId userId = UserId.random();
-        EvaluationContext ctx = createContext(tenantId, userId, Set.of(SecurityRole.STANDARD_USER), 20);
+        EvaluationContext lowRiskContext = createContext(tenantId, userId, Set.of(SecurityRole.STANDARD_USER), 20);
+        EvaluationContext highRiskContext = createContext(tenantId, userId, Set.of(SecurityRole.STANDARD_USER), 85);
 
-        // Preload cache
-        cache.put(ctx.toCacheKey(), PolicyDecision.allow("Pre-cached rule", 20), 30L);
+        assertThat(evaluationService.evaluate(lowRiskContext).getValue().orElseThrow().allowed()).isTrue();
+        assertThat(evaluationService.evaluate(highRiskContext).getValue().orElseThrow().allowed()).isFalse();
+        assertThat(opaClient.getQueryCount()).isEqualTo(2);
+    }
 
-        Result<PolicyDecision, String> result = evaluationService.evaluate(ctx);
+    @Test
+    @DisplayName("A cached tenant-admin allow is not reused for a cross-tenant resource")
+    void testCrossTenantContextDoesNotReuseTenantCacheEntry() {
+        TenantId tenantId = TenantId.random();
+        TenantId otherTenantId = TenantId.random();
+        UserId userId = UserId.random();
+        EvaluationContext sameTenantContext = createContext(
+                tenantId, userId, Set.of(SecurityRole.TENANT_ADMIN), 20, tenantId);
+        EvaluationContext crossTenantContext = createContext(
+                tenantId, userId, Set.of(SecurityRole.TENANT_ADMIN), 20, otherTenantId);
 
-        assertThat(result.isSuccess()).isTrue();
-        assertThat(result.getValue().get().allowed()).isTrue();
-        assertThat(opaClient.getQueryCount()).isEqualTo(0); // OPA was not hit!
+        assertThat(evaluationService.evaluate(sameTenantContext).getValue().orElseThrow().allowed()).isTrue();
+        assertThat(evaluationService.evaluate(crossTenantContext).getValue().orElseThrow().allowed()).isFalse();
+        assertThat(opaClient.getQueryCount()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("A cached decision is not reused when the evaluation roles change")
+    void testRoleChangeDoesNotReuseCacheEntry() {
+        TenantId tenantId = TenantId.random();
+        UserId userId = UserId.random();
+        EvaluationContext standardUserContext = createContext(
+                tenantId, userId, Set.of(SecurityRole.STANDARD_USER), 20);
+        EvaluationContext superAdminContext = createContext(
+                tenantId, userId, Set.of(SecurityRole.SUPER_ADMIN), 20);
+
+        evaluationService.evaluate(standardUserContext);
+        evaluationService.evaluate(superAdminContext);
+
+        assertThat(opaClient.getQueryCount()).isEqualTo(2);
     }
 
     @Test
@@ -147,6 +175,15 @@ class PolicyEvaluationServiceTest {
     }
 
     private EvaluationContext createContext(TenantId tenantId, UserId userId, Set<SecurityRole> roles, int riskScore) {
+        return createContext(tenantId, userId, roles, riskScore, tenantId);
+    }
+
+    private EvaluationContext createContext(
+            TenantId tenantId,
+            UserId userId,
+            Set<SecurityRole> roles,
+            int riskScore,
+            TenantId resourceTenantId) {
         return new EvaluationContext(
                 userId,
                 tenantId,
@@ -154,7 +191,7 @@ class PolicyEvaluationServiceTest {
                 "READ",
                 "RECORD",
                 "rec-1",
-                tenantId,
+                resourceTenantId,
                 userId.toString(),
                 riskScore,
                 "127.0.0.1",
@@ -194,6 +231,13 @@ class PolicyEvaluationServiceTest {
         @Override
         public Result<PolicyDecision, String> queryOpa(EvaluationContext context) {
             queryCount.incrementAndGet();
+            if (context.clientRiskScore() > 75) {
+                return Result.success(PolicyDecision.deny("Excessive risk", context.clientRiskScore()));
+            }
+            if (context.roles().contains(SecurityRole.TENANT_ADMIN)
+                    && !context.tenantId().equals(context.resourceTenantId())) {
+                return Result.success(PolicyDecision.deny("Cross-tenant resource", context.clientRiskScore()));
+            }
             return Result.success(PolicyDecision.allow("OPA permit", context.clientRiskScore()));
         }
 

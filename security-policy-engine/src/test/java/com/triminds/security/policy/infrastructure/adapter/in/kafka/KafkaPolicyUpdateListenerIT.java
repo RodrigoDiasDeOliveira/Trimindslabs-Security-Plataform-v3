@@ -3,7 +3,6 @@ package com.triminds.security.policy.infrastructure.adapter.in.kafka;
 import com.triminds.security.policy.domain.model.EvaluationContext;
 import com.triminds.security.policy.domain.model.PolicyDecision;
 import com.triminds.security.policy.domain.port.in.EvaluatePolicyUseCase;
-import com.triminds.security.policy.domain.port.out.DecisionCachePort;
 import com.triminds.security.shared.domain.Result;
 import com.triminds.security.shared.events.PolicyUpdatedEvent;
 import com.triminds.security.shared.events.SecurityTopics;
@@ -20,9 +19,6 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.test.context.EmbeddedKafka;
 import org.springframework.test.annotation.DirtiesContext;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 
@@ -55,46 +51,12 @@ class KafkaPolicyUpdateListenerIT {
         }
     }
 
-    /**
-     * Test-only cache adapter. The production module currently defines the port
-     * but does not provide an infrastructure adapter; this test double allows
-     * the application context to start without pretending a production cache exists.
-     */
-    static class InMemoryDecisionCache implements DecisionCachePort {
-        private final Map<String, PolicyDecision> decisions = new ConcurrentHashMap<>();
-
-        @Override
-        public Optional<PolicyDecision> get(String cacheKey) {
-            return Optional.ofNullable(decisions.get(cacheKey));
-        }
-
-        @Override
-        public void put(String cacheKey, PolicyDecision decision, long ttlSeconds) {
-            decisions.put(cacheKey, decision);
-        }
-
-        @Override
-        public void evictAllForTenant(String tenantId) {
-            decisions.keySet().removeIf(key -> key.contains(":" + tenantId + ":"));
-        }
-
-        @Override
-        public void evict(String cacheKey) {
-            decisions.remove(cacheKey);
-        }
-    }
-
     @TestConfiguration
     static class TestConfig {
         @Bean
         @Primary
         public RecordingEvaluatePolicyUseCase recordingEvaluatePolicyUseCase() {
             return new RecordingEvaluatePolicyUseCase();
-        }
-
-        @Bean
-        public DecisionCachePort decisionCachePort() {
-            return new InMemoryDecisionCache();
         }
     }
 
