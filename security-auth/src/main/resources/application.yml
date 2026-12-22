@@ -24,7 +24,6 @@ triminds:
     jwt:
       issuer: ${JWT_ISSUER:https://auth.triminds.internal}
       access-token-ttl-seconds: 900
-      refresh-token-ttl-seconds: 604800
       key-source: ${JWT_KEY_SOURCE:KMS}
       active-key-id: ${JWT_ACTIVE_KEY_ID:triminds-jwt-v1}
       key-rotation-interval-days: 90

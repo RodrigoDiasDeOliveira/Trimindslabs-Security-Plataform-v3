@@ -1,5 +1,6 @@
 package com.triminds.security.auth.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nimbusds.jose.crypto.RSASSAVerifier;
 import com.nimbusds.jwt.SignedJWT;
 import com.triminds.security.auth.application.service.AuthenticationService;
@@ -61,6 +62,9 @@ class AuthenticationServiceTest {
         assertThat(token.tokenType()).isEqualTo("Bearer");
         assertThat(token.expiresInSeconds()).isEqualTo(900L);
         assertThat(token.keyId()).isEqualTo("key-test-2026");
+        assertThat(token.refreshToken()).isNull();
+        assertThat(new ObjectMapper().findAndRegisterModules().writeValueAsString(token))
+                .doesNotContain("refreshToken");
 
         // Cryptographically verify token signature with public key from KMS
         SignedJWT signedJWT = SignedJWT.parse(token.accessToken());
