@@ -29,7 +29,12 @@ public class GatewaySecurityConfig {
                 .cors(ServerHttpSecurity.CorsSpec::disable)
                 .authorizeExchange(exchanges -> exchanges
                         // Public discovery, auth and health endpoints
-                        .pathMatchers("/.well-known/**", "/auth/login", "/auth/token", "/auth/register", "/actuator/health/**").permitAll()
+                        .pathMatchers(
+                                "/.well-known/**",
+                                "/auth/login",
+                                "/api/v1/identity/registration",
+                                "/api/v1/bootstrap",
+                                "/actuator/health/**").permitAll()
                         .pathMatchers(HttpMethod.OPTIONS).permitAll()
                         // All internal API routes require valid authenticated Bearer JWT
                         .anyExchange().authenticated()

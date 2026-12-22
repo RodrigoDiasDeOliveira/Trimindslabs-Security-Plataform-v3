@@ -25,7 +25,7 @@ spring:
           order: -1
           uri: ${AUTH_SERVICE_URI:http://localhost:8082}
           predicates:
-            - Path=/auth/login,/auth/token,/auth/register,/.well-known/**
+            - Path=/auth/login,/.well-known/**
           filters:
             - name: RequestRateLimiter
               args:
@@ -42,6 +42,17 @@ spring:
                 key-resolver: "#{@robustKeyResolver}"
                 redis-rate-limiter.replenishRate: ${triminds.gateway.rate-limit.default-replenish-rate:100}
                 redis-rate-limiter.burstCapacity: ${triminds.gateway.rate-limit.default-burst-capacity:200}
+        - id: identity-public
+          order: -1
+          uri: ${IDENTITY_SERVICE_URI:http://localhost:8081}
+          predicates:
+            - Path=/api/v1/identity/registration,/api/v1/bootstrap
+          filters:
+            - name: RequestRateLimiter
+              args:
+                key-resolver: "#{@anonymousIpKeyResolver}"
+                redis-rate-limiter.replenishRate: ${triminds.gateway.rate-limit.anonymous-replenish-rate:20}
+                redis-rate-limiter.burstCapacity: ${triminds.gateway.rate-limit.anonymous-burst-capacity:40}
         - id: identity-service
           uri: ${IDENTITY_SERVICE_URI:http://localhost:8081}
           predicates:
