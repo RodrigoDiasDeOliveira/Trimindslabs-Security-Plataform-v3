@@ -38,7 +38,7 @@ public class PolicyEvaluationService implements EvaluatePolicyUseCase {
 
     @Override
     public Result<PolicyDecision, String> evaluate(EvaluationContext context) {
-        String cacheKey = context.toCacheKey();
+        String cacheKey = DecisionCacheKey.from(context);
 
         // 1. Check Distributed Decision Cache if enabled
         if (cacheEnabled) {
