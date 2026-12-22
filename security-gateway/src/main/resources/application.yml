@@ -21,30 +21,77 @@ spring:
       default-filters:
         - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_UNIQUE
       routes:
+        - id: auth-public
+          order: -1
+          uri: ${AUTH_SERVICE_URI:http://localhost:8082}
+          predicates:
+            - Path=/auth/login,/auth/token,/auth/register,/.well-known/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                key-resolver: "#{@anonymousIpKeyResolver}"
+                redis-rate-limiter.replenishRate: ${triminds.gateway.rate-limit.anonymous-replenish-rate:20}
+                redis-rate-limiter.burstCapacity: ${triminds.gateway.rate-limit.anonymous-burst-capacity:40}
         - id: auth-service
           uri: ${AUTH_SERVICE_URI:http://localhost:8082}
           predicates:
-            - Path=/auth/**, /.well-known/**
+            - Path=/auth/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                key-resolver: "#{@robustKeyResolver}"
+                redis-rate-limiter.replenishRate: ${triminds.gateway.rate-limit.default-replenish-rate:100}
+                redis-rate-limiter.burstCapacity: ${triminds.gateway.rate-limit.default-burst-capacity:200}
         - id: identity-service
           uri: ${IDENTITY_SERVICE_URI:http://localhost:8081}
           predicates:
             - Path=/api/v1/identity/**, /api/v1/mfa/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                key-resolver: "#{@robustKeyResolver}"
+                redis-rate-limiter.replenishRate: ${triminds.gateway.rate-limit.default-replenish-rate:100}
+                redis-rate-limiter.burstCapacity: ${triminds.gateway.rate-limit.default-burst-capacity:200}
         - id: access-control-service
           uri: ${ACCESS_SERVICE_URI:http://localhost:8083}
           predicates:
             - Path=/api/v1/access/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                key-resolver: "#{@robustKeyResolver}"
+                redis-rate-limiter.replenishRate: ${triminds.gateway.rate-limit.default-replenish-rate:100}
+                redis-rate-limiter.burstCapacity: ${triminds.gateway.rate-limit.default-burst-capacity:200}
         - id: policy-service
           uri: ${POLICY_SERVICE_URI:http://localhost:8084}
           predicates:
             - Path=/api/v1/policies/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                key-resolver: "#{@robustKeyResolver}"
+                redis-rate-limiter.replenishRate: ${triminds.gateway.rate-limit.default-replenish-rate:100}
+                redis-rate-limiter.burstCapacity: ${triminds.gateway.rate-limit.default-burst-capacity:200}
         - id: risk-service
           uri: ${RISK_SERVICE_URI:http://localhost:8086}
           predicates:
             - Path=/api/v1/risk/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                key-resolver: "#{@robustKeyResolver}"
+                redis-rate-limiter.replenishRate: ${triminds.gateway.rate-limit.default-replenish-rate:100}
+                redis-rate-limiter.burstCapacity: ${triminds.gateway.rate-limit.default-burst-capacity:200}
         - id: audit-service
           uri: ${AUDIT_SERVICE_URI:http://localhost:8088}
           predicates:
             - Path=/api/v1/audit/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                key-resolver: "#{@robustKeyResolver}"
+                redis-rate-limiter.replenishRate: ${triminds.gateway.rate-limit.default-replenish-rate:100}
+                redis-rate-limiter.burstCapacity: ${triminds.gateway.rate-limit.default-burst-capacity:200}
 
 triminds:
   gateway:
