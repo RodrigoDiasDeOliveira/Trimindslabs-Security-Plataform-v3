@@ -26,7 +26,7 @@ jobs:
         run: docker info
 
       - name: Run Maven tests
-        run: mvn -B clean test
+        run: mvn -B clean verify
 
   frontend-validation:
     runs-on: ubuntu-latest
