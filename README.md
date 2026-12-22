@@ -85,6 +85,8 @@ TSL is currently in **pre-production consolidation**. This status does not imply
 
 The repository contains backend implementations for authentication, identity, access control, policy, risk, and audit. The frontend console still includes demonstration/simulation components that are being progressively replaced or explicitly separated from operational functionality.
 
+For the local Docker Compose setup, see [the deployment guide](docs/deployment/local-compose.md).
+
 ### Core architectural pillars
 
 1. **Zero Trust & Identity** — RS256 JWT, JWKS and managed key integration.
