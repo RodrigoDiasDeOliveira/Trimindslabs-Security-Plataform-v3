@@ -1,6 +1,9 @@
 package triminds.authz
 
+import future.keywords.in
+
 default allow = false
+default authorized = false
 
 # Rule 1: SUPER_ADMIN has full permissions across all tenant resources
 allow {
