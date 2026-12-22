@@ -197,12 +197,11 @@ public class AuthenticationService implements AuthenticateUseCase, TokenRevocati
             String signingInput = encodedHeader + "." + encodedPayload;
             String encodedSignature = Base64URL.encode(signingPort.sign(signingInput)).toString();
             String serializedToken = signingInput + "." + encodedSignature;
-            String refreshToken = UUID.randomUUID().toString();
 
             AuthToken authToken = AuthToken.of(
                     serializedToken,
                     accessTokenTtlSeconds,
-                    refreshToken,
+                    null,
                     activeKeyId,
                     claims.jti()
             );

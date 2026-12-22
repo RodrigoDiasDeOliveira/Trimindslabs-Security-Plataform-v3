@@ -69,6 +69,7 @@ This PR does **not**:
 - add another large collection of unit/adversarial tests;
 - change the current CI command from `mvn test`;
 - implement refresh-token behavior;
+- return a refresh-token value until a secure refresh flow is implemented;
 - change authentication error semantics;
 - claim full multi-process E2E coverage before the real service boundary is exercised.
 

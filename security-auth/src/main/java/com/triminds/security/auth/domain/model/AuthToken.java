@@ -1,11 +1,14 @@
 package com.triminds.security.auth.domain.model;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import java.time.Instant;
 import java.util.UUID;
 
 /**
  * Minted OAuth2/OIDC Token set.
  */
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public record AuthToken(
         String accessToken,
         String tokenType,
