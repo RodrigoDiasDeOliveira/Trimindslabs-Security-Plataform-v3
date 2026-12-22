@@ -1,7 +1,0 @@
-/app/applet/security-policy-engine/src/main/java/com/triminds/security/policy/SecurityPolicyEngineApplication.java
-/app/applet/security-policy-engine/src/main/java/com/triminds/security/policy/application/service/PolicyEvaluationService.java
-/app/applet/security-policy-engine/src/main/java/com/triminds/security/policy/domain/model/EvaluationContext.java
-/app/applet/security-policy-engine/src/main/java/com/triminds/security/policy/domain/model/PolicyDecision.java
-/app/applet/security-policy-engine/src/main/java/com/triminds/security/policy/domain/port/in/EvaluatePolicyUseCase.java
-/app/applet/security-policy-engine/src/main/java/com/triminds/security/policy/infrastructure/adapter/in/kafka/KafkaPolicyUpdateListener.java
-/app/applet/security-policy-engine/src/main/java/com/triminds/security/policy/infrastructure/adapter/in/web/PolicyController.java

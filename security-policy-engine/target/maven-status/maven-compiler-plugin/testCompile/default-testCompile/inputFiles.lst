@@ -1,3 +1,0 @@
-/app/applet/security-policy-engine/src/test/java/com/triminds/security/policy/infrastructure/adapter/in/kafka/KafkaPolicyUpdateListenerIT.java
-/app/applet/security-policy-engine/src/test/java/com/triminds/security/policy/infrastructure/adapter/out/opa/OpaPolicyEvaluationIT.java
-/app/applet/security-policy-engine/src/test/java/com/triminds/security/policy/service/PolicyEvaluationServiceTest.java

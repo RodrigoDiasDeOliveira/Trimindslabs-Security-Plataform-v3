@@ -1,6 +1,0 @@
-com/triminds/security/identity/crypto/Argon2idPasswordEncoderAdapterTest.class
-com/triminds/security/identity/service/MfaVerificationServiceTest$FakeIdentityRepository.class
-com/triminds/security/identity/service/MfaVerificationServiceTest$FakeRedisMfaAdapter.class
-com/triminds/security/identity/infrastructure/adapter/out/persistence/PostgresIdentityRepositoryIT.class
-com/triminds/security/identity/service/MfaVerificationServiceTest.class
-com/triminds/security/identity/infrastructure/adapter/out/redis/RedisMfaAntiReplayAdapterIT.class

@@ -1,4 +1,0 @@
-com/triminds/security/gateway/SecurityGatewayApplication.class
-com/triminds/security/gateway/service/TokenRevocationService.class
-com/triminds/security/gateway/filter/AccessControlGlobalFilter.class
-com/triminds/security/gateway/config/GatewaySecurityConfig.class

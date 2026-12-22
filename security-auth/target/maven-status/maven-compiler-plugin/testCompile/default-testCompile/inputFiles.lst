@@ -1,3 +1,0 @@
-/app/applet/security-auth/src/test/java/com/triminds/security/auth/application/service/AuthenticationServiceAdversarialTest.java
-/app/applet/security-auth/src/test/java/com/triminds/security/auth/infrastructure/adapter/out/identity/DefaultIdentityVerificationAdapterIntegrationTest.java
-/app/applet/security-auth/src/test/java/com/triminds/security/auth/service/AuthenticationServiceTest.java

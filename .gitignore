@@ -6,3 +6,9 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Maven build output
+**/target/
+
+# JVM attach files
+*.attach_pid*

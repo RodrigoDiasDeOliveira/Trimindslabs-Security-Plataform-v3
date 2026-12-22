@@ -1,7 +1,0 @@
-com/triminds/security/policy/service/PolicyEvaluationServiceTest$FakeDecisionCache.class
-com/triminds/security/policy/infrastructure/adapter/in/kafka/KafkaPolicyUpdateListenerIT$RecordingEvaluatePolicyUseCase.class
-com/triminds/security/policy/infrastructure/adapter/out/opa/OpaPolicyEvaluationIT.class
-com/triminds/security/policy/infrastructure/adapter/in/kafka/KafkaPolicyUpdateListenerIT.class
-com/triminds/security/policy/service/PolicyEvaluationServiceTest$CountingOpaClient.class
-com/triminds/security/policy/service/PolicyEvaluationServiceTest.class
-com/triminds/security/policy/infrastructure/adapter/in/kafka/KafkaPolicyUpdateListenerIT$TestConfig.class
